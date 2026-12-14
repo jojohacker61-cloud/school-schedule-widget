@@ -13,6 +13,8 @@
 
 [![Скачать APK](https://img.shields.io/badge/APK-0.1.0--beta-3DDC84?logo=android&logoColor=white)](https://github.com/jojohacker61-cloud/school-schedule-widget/releases/latest)
 
+Страница проекта: <https://jojohacker61-cloud.github.io/school-schedule-widget/>
+
 <img src="docs/preview.svg" alt="Схематичный макет виджета «Школьное расписание»" width="720">
 
 *Схематичный макет, а не скриншот: реальный вид зависит от темы, размера и лончера.*
