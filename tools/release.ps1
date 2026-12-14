@@ -66,7 +66,10 @@ function Stop-Release([string]$Message) {
 }
 
 function Invoke-Checked([string]$FilePath, [string[]]$Arguments) {
-    & $FilePath @Arguments
+    # Merge stderr into the success stream: git and gh print progress and
+    # harmless warnings there, and PowerShell 5.1 would otherwise surface them
+    # as error records. The exit code remains the source of truth.
+    & $FilePath @Arguments 2>&1 | ForEach-Object { Write-Host $_ }
     if ($LASTEXITCODE -ne 0) {
         Stop-Release "команда '$FilePath $($Arguments -join ' ')' завершилась с кодом $LASTEXITCODE"
     }
@@ -407,3 +410,4 @@ Write-Host "SHA-256:     $hash"
 Write-Host "versionCode: $newCode"
 Write-Host ""
 Write-Host 'GitHub Pages пересоберётся автоматически после пуша (обычно 1–2 минуты).'
+exit 0
