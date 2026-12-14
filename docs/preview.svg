@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="380" viewBox="0 0 640 380" role="img" aria-label="Схематичный вид виджета «Школьное расписание»">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#101014"/>
+      <stop offset="1" stop-color="#1b1b22"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#F5264B"/>
+      <stop offset="1" stop-color="#FF7A59"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="640" height="380" rx="28" fill="url(#bg)"/>
+
+  <!-- top row -->
+  <text x="40" y="52" font-family="Segoe UI, Roboto, sans-serif" font-size="13" font-weight="600" letter-spacing="1.2" fill="#B9B4C8">СРЕДА · 6 УРОКОВ</text>
+  <text x="600" y="52" text-anchor="end" font-family="Segoe UI, Roboto, sans-serif" font-size="13" fill="#8F8A9E">12:24</text>
+
+  <!-- current lesson card -->
+  <rect x="32" y="72" width="576" height="150" rx="22" fill="#1E1B22" stroke="#332E3C"/>
+  <rect x="56" y="96" width="88" height="26" rx="13" fill="#3A2A33"/>
+  <text x="100" y="114" text-anchor="middle" font-family="Segoe UI, Roboto, sans-serif" font-size="12" font-weight="700" fill="#FFB3C0">УРОК 3</text>
+  <text x="56" y="158" font-family="Segoe UI, Roboto, sans-serif" font-size="28" font-weight="700" fill="#F4EFF7">Геометрия</text>
+  <text x="56" y="186" font-family="Segoe UI, Roboto, sans-serif" font-size="15" fill="#B9B4C8">каб. 214 · Смирнова А. П.</text>
+  <text x="56" y="210" font-family="Segoe UI, Roboto, sans-serif" font-size="14" fill="#8F8A9E">Далее: Физика · 11:40</text>
+
+  <!-- countdown -->
+  <text x="584" y="130" text-anchor="end" font-family="Consolas, Roboto Mono, monospace" font-size="30" font-weight="700" fill="#F5264B">24:18</text>
+  <text x="584" y="150" text-anchor="end" font-family="Segoe UI, Roboto, sans-serif" font-size="12" fill="#8F8A9E">до звонка</text>
+
+  <!-- progress -->
+  <rect x="56" y="196" width="528" height="8" rx="4" fill="#2C2733"/>
+  <rect x="56" y="196" width="238" height="8" rx="4" fill="url(#accent)"/>
+
+  <!-- list -->
+  <text x="40" y="264" font-family="Segoe UI, Roboto, sans-serif" font-size="12" font-weight="700" letter-spacing="1" fill="#8F8A9E">ДАЛЬШЕ СЕГОДНЯ</text>
+
+  <g font-family="Segoe UI, Roboto, sans-serif">
+    <rect x="32" y="276" width="576" height="40" rx="14" fill="#17151B"/>
+    <text x="52" y="302" font-size="14" fill="#8F8A9E">4</text>
+    <text x="80" y="302" font-size="15" fill="#F4EFF7">Физика</text>
+    <text x="588" y="302" text-anchor="end" font-size="14" fill="#B9B4C8">11:40 – 12:25</text>
+
+    <rect x="32" y="324" width="576" height="40" rx="14" fill="#17151B"/>
+    <text x="52" y="350" font-size="14" fill="#8F8A9E">5</text>
+    <text x="80" y="350" font-size="15" fill="#F4EFF7">Литература</text>
+    <text x="588" y="350" text-anchor="end" font-size="14" fill="#B9B4C8">12:35 – 13:20</text>
+  </g>
+</svg>

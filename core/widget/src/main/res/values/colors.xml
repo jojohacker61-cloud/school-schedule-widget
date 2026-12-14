@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="widget_loading_background">#FF121212</color>
+    <color name="widget_loading_text">#FFE6E1E5</color>
+    <color name="widget_countdown_default">#FFFFFFFF</color>
+</resources>

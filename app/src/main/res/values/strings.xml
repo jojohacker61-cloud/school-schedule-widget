@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Школьное расписание</string>
+    <string name="today_title">Сегодня</string>
+    <string name="schedule_title">Расписание</string>
+    <string name="subjects_title">Предметы</string>
+    <string name="bells_title">Звонки</string>
+    <string name="settings_title">Настройки</string>
+    <string name="appearance_title">Оформление</string>
+    <string name="widgets_title">Виджеты</string>
+    <string name="general_title">Общие настройки</string>
+    <string name="hyperos_title">HyperOS</string>
+    <string name="backup_title">Резервная копия</string>
+    <string name="action_back">Назад</string>
+    <string name="action_more">Ещё</string>
+    <string name="action_add">Добавить</string>
+    <string name="action_save">Сохранить</string>
+    <string name="action_cancel">Отмена</string>
+    <string name="action_delete">Удалить</string>
+    <string name="loading_schedule">Загрузка расписания…</string>
+
+    <plurals name="lessons_count">
+        <item quantity="one">%d урок</item>
+        <item quantity="few">%d урока</item>
+        <item quantity="many">%d уроков</item>
+        <item quantity="other">%d урока</item>
+    </plurals>
+
+    <plurals name="minutes_left">
+        <item quantity="one">%d минута</item>
+        <item quantity="few">%d минуты</item>
+        <item quantity="many">%d минут</item>
+        <item quantity="other">%d минуты</item>
+    </plurals>
+</resources>

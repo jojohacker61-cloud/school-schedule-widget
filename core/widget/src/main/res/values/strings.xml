@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_label">Расписание</string>
+    <string name="widget_description">Текущий урок, перемена и обратный отсчёт до звонка</string>
+    <string name="widget_loading">Загрузка расписания…</string>
+    <string name="widget_preview_header">СЕГОДНЯ · УРОК 2</string>
+    <string name="widget_preview_title">Математика</string>
+    <string name="widget_preview_subtitle">каб. 25 · до звонка 12 мин</string>
+
+    <string name="widget_config_title">Настройка виджета</string>
+    <string name="widget_config_preview">Предпросмотр</string>
+    <string name="widget_config_appearance">Оформление</string>
+    <string name="widget_config_palette">Палитра</string>
+    <string name="widget_config_mode">Режим</string>
+    <string name="widget_config_contrast">Контраст</string>
+    <string name="widget_config_background">Фон</string>
+    <string name="widget_config_shape">Форма</string>
+    <string name="widget_config_corner_radius">Скругление</string>
+    <string name="widget_config_content">Содержимое</string>
+    <string name="widget_config_progress">Прогресс</string>
+    <string name="widget_config_size">Размер</string>
+    <string name="widget_config_class">Класс</string>
+    <string name="widget_config_save">Сохранить</string>
+    <string name="widget_config_cancel">Отмена</string>
+    <string name="widget_config_apply_all">Применить ко всем</string>
+    <string name="widget_config_saved">Виджет обновлён</string>
+    <string name="widget_config_apply_all_done">Настройки применены ко всем виджетам</string>
+
+    <string name="mode_light">Светлая</string>
+    <string name="mode_dark">Тёмная</string>
+    <string name="mode_system">Системная</string>
+
+    <string name="contrast_standard">Обычный</string>
+    <string name="contrast_medium">Средний</string>
+    <string name="contrast_high">Высокий</string>
+
+    <string name="background_theme">Тема</string>
+    <string name="background_solid">Цвет</string>
+    <string name="background_transparent">Прозрачный</string>
+
+    <string name="shape_rounded">Прямоугольник</string>
+    <string name="shape_squircle">Скруглённый</string>
+    <string name="shape_capsule">Капсула</string>
+    <string name="shape_none">Без скругления</string>
+
+    <string name="size_responsive">Адаптивный</string>
+    <string name="size_small">Маленький</string>
+    <string name="size_medium">Средний</string>
+    <string name="size_wide">Широкий</string>
+    <string name="size_tall">Высокий</string>
+    <string name="size_large">Большой</string>
+
+    <string name="progress_ring">Кольцо</string>
+    <string name="progress_segments">Сегменты</string>
+    <string name="progress_bar">Полоса</string>
+    <string name="progress_none">Скрыть</string>
+
+    <string name="toggle_lesson_list">Список уроков</string>
+    <string name="toggle_rooms">Кабинеты</string>
+    <string name="toggle_icons">Иконки предметов</string>
+    <string name="toggle_teacher">Учитель</string>
+    <string name="toggle_next">Следующий урок</string>
+    <string name="toggle_progress">Прогресс</string>
+    <string name="toggle_lesson_number">Номер урока</string>
+    <string name="toggle_class">Класс</string>
+
+    <string name="plurals_lessons">урок</string>
+</resources>

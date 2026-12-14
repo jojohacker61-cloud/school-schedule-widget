@@ -1,0 +1,361 @@
+[=========                              ] 25%                                   > Task :feature:today:preBuild UP-TO-DATE
+> Task :feature:settings:preBuild UP-TO-DATE
+> Task :feature:schedule:preBuild UP-TO-DATE
+> Task :core:data:preBuild UP-TO-DATE
+> Task :core:widget:preBuild UP-TO-DATE
+> Task :app:preBuild UP-TO-DATE
+> Task :core:designsystem:preBuild UP-TO-DATE
+> Task :core:designsystem:preReleaseBuild UP-TO-DATE
+> Task :core:domain:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :core:data:preReleaseBuild UP-TO-DATE
+> Task :feature:today:preReleaseBuild UP-TO-DATE
+> Task :core:widget:preReleaseBuild UP-TO-DATE
+> Task :app:preReleaseBuild UP-TO-DATE
+> Task :feature:schedule:preReleaseBuild UP-TO-DATE
+> Task :feature:settings:preReleaseBuild UP-TO-DATE
+> Task :core:data:mergeReleaseJniLibFolders UP-TO-DATE
+> Task :feature:schedule:mergeReleaseJniLibFolders UP-TO-DATE
+> Task :core:designsystem:mergeReleaseJniLibFolders UP-TO-DATE
+> Task :core:designsystem:mergeReleaseNativeLibs NO-SOURCE
+> Task :feature:schedule:mergeReleaseNativeLibs NO-SOURCE
+> Task :core:data:mergeReleaseNativeLibs NO-SOURCE
+> Task :feature:settings:mergeReleaseJniLibFolders UP-TO-DATE
+> Task :feature:schedule:copyReleaseJniLibsProjectOnly UP-TO-DATE
+> Task :feature:today:mergeReleaseJniLibFolders UP-TO-DATE
+> Task :core:data:copyReleaseJniLibsProjectOnly UP-TO-DATE
+> Task :core:widget:mergeReleaseJniLibFolders UP-TO-DATE
+> Task :feature:settings:mergeReleaseNativeLibs NO-SOURCE
+> Task :feature:settings:copyReleaseJniLibsProjectOnly UP-TO-DATE
+> Task :feature:today:mergeReleaseNativeLibs NO-SOURCE
+> Task :feature:schedule:generateReleaseResources UP-TO-DATE
+> Task :core:designsystem:copyReleaseJniLibsProjectOnly UP-TO-DATE
+> Task :feature:settings:generateReleaseResources UP-TO-DATE
+> Task :core:data:generateReleaseResources UP-TO-DATE
+> Task :feature:schedule:packageReleaseResources UP-TO-DATE
+> Task :core:widget:mergeReleaseNativeLibs NO-SOURCE
+> Task :feature:today:copyReleaseJniLibsProjectOnly UP-TO-DATE
+> Task :feature:schedule:processReleaseNavigationResources UP-TO-DATE
+> Task :core:designsystem:generateReleaseResources UP-TO-DATE
+> Task :core:widget:copyReleaseJniLibsProjectOnly UP-TO-DATE
+> Task :feature:settings:packageReleaseResources UP-TO-DATE
+> Task :core:widget:generateReleaseResources UP-TO-DATE
+> Task :feature:today:generateReleaseResources UP-TO-DATE
+> Task :feature:settings:processReleaseNavigationResources UP-TO-DATE
+> Task :core:data:packageReleaseResources UP-TO-DATE
+> Task :core:widget:packageReleaseResources UP-TO-DATE
+> Task :core:designsystem:packageReleaseResources UP-TO-DATE
+> Task :feature:today:packageReleaseResources UP-TO-DATE
+> Task :core:data:processReleaseNavigationResources UP-TO-DATE
+> Task :core:widget:processReleaseNavigationResources UP-TO-DATE
+> Task :feature:schedule:parseReleaseLocalResources UP-TO-DATE
+> Task :feature:settings:parseReleaseLocalResources UP-TO-DATE
+> Task :feature:today:processReleaseNavigationResources UP-TO-DATE
+> Task :core:designsystem:processReleaseNavigationResources UP-TO-DATE
+> Task :core:data:parseReleaseLocalResources UP-TO-DATE
+> Task :feature:settings:generateReleaseRFile UP-TO-DATE
+> Task :feature:schedule:generateReleaseRFile UP-TO-DATE
+> Task :core:widget:parseReleaseLocalResources UP-TO-DATE
+> Task :core:data:generateReleaseRFile UP-TO-DATE
+> Task :feature:today:parseReleaseLocalResources UP-TO-DATE
+> Task :core:designsystem:parseReleaseLocalResources UP-TO-DATE
+> Task :core:widget:generateReleaseRFile UP-TO-DATE
+> Task :feature:today:generateReleaseRFile UP-TO-DATE
+> Task :core:designsystem:generateReleaseRFile UP-TO-DATE
+> Task :core:designsystem:javaPreCompileRelease UP-TO-DATE
+> Task :core:designsystem:prepareReleaseArtProfile UP-TO-DATE
+> Task :core:designsystem:writeReleaseAarMetadata UP-TO-DATE
+> Task :core:designsystem:extractDeepLinksRelease UP-TO-DATE
+> Task :core:designsystem:processReleaseManifest UP-TO-DATE
+> Task :core:designsystem:mapReleaseSourceSetPaths UP-TO-DATE
+> Task :core:designsystem:compileReleaseLibraryResources UP-TO-DATE
+> Task :core:designsystem:generateReleaseAssets UP-TO-DATE
+> Task :core:designsystem:mergeReleaseAssets UP-TO-DATE
+> Task :core:designsystem:extractProguardFiles UP-TO-DATE
+> Task :core:designsystem:prepareLintJarForPublish UP-TO-DATE
+> Task :feature:today:javaPreCompileRelease UP-TO-DATE
+> Task :core:widget:javaPreCompileRelease UP-TO-DATE
+> Task :feature:settings:javaPreCompileRelease UP-TO-DATE
+> Task :feature:schedule:javaPreCompileRelease UP-TO-DATE
+> Task :feature:settings:prepareReleaseArtProfile UP-TO-DATE
+> Task :feature:today:prepareReleaseArtProfile UP-TO-DATE
+> Task :feature:schedule:prepareReleaseArtProfile UP-TO-DATE
+> Task :core:widget:prepareReleaseArtProfile UP-TO-DATE
+> Task :feature:settings:writeReleaseAarMetadata UP-TO-DATE
+> Task :feature:schedule:writeReleaseAarMetadata UP-TO-DATE
+> Task :feature:today:writeReleaseAarMetadata UP-TO-DATE
+> Task :core:widget:writeReleaseAarMetadata UP-TO-DATE
+> Task :feature:settings:extractDeepLinksRelease UP-TO-DATE
+> Task :feature:schedule:extractDeepLinksRelease UP-TO-DATE
+> Task :feature:today:extractDeepLinksRelease UP-TO-DATE
+> Task :core:widget:extractDeepLinksRelease UP-TO-DATE
+> Task :feature:settings:processReleaseManifest UP-TO-DATE
+> Task :app:mergeReleaseJniLibFolders
+> Task :feature:schedule:processReleaseManifest UP-TO-DATE
+> Task :feature:today:processReleaseManifest UP-TO-DATE
+> Task :core:widget:processReleaseManifest UP-TO-DATE
+> Task :feature:settings:mapReleaseSourceSetPaths UP-TO-DATE
+> Task :feature:today:mapReleaseSourceSetPaths UP-TO-DATE
+> Task :feature:schedule:mapReleaseSourceSetPaths UP-TO-DATE
+> Task :feature:settings:compileReleaseLibraryResources UP-TO-DATE
+> Task :core:widget:mapReleaseSourceSetPaths UP-TO-DATE
+> Task :feature:settings:generateReleaseAssets UP-TO-DATE
+> Task :feature:schedule:compileReleaseLibraryResources UP-TO-DATE
+> Task :feature:today:compileReleaseLibraryResources UP-TO-DATE
+> Task :feature:today:generateReleaseAssets UP-TO-DATE
+> Task :core:widget:compileReleaseLibraryResources UP-TO-DATE
+> Task :feature:settings:mergeReleaseAssets UP-TO-DATE
+> Task :feature:schedule:generateReleaseAssets UP-TO-DATE
+> Task :core:widget:generateReleaseAssets UP-TO-DATE
+> Task :feature:today:mergeReleaseAssets UP-TO-DATE
+> Task :core:widget:mergeReleaseAssets UP-TO-DATE
+> Task :feature:schedule:mergeReleaseAssets UP-TO-DATE
+> Task :feature:today:extractProguardFiles UP-TO-DATE
+> Task :feature:settings:extractProguardFiles UP-TO-DATE
+> Task :feature:schedule:extractProguardFiles UP-TO-DATE
+> Task :core:widget:extractProguardFiles UP-TO-DATE
+> Task :feature:today:prepareLintJarForPublish UP-TO-DATE
+> Task :feature:settings:prepareLintJarForPublish UP-TO-DATE
+> Task :core:widget:prepareLintJarForPublish UP-TO-DATE
+> Task :feature:today:extractDeepLinksForAarRelease UP-TO-DATE
+> Task :feature:schedule:prepareLintJarForPublish UP-TO-DATE
+> Task :feature:today:writeReleaseLintModelMetadata UP-TO-DATE
+> Task :feature:today:stripReleaseDebugSymbols NO-SOURCE
+> Task :feature:schedule:extractDeepLinksForAarRelease UP-TO-DATE
+> Task :feature:settings:extractDeepLinksForAarRelease UP-TO-DATE
+> Task :core:widget:extractDeepLinksForAarRelease UP-TO-DATE
+> Task :feature:today:copyReleaseJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :feature:schedule:writeReleaseLintModelMetadata UP-TO-DATE
+> Task :core:widget:writeReleaseLintModelMetadata UP-TO-DATE
+> Task :feature:settings:writeReleaseLintModelMetadata UP-TO-DATE
+> Task :feature:schedule:stripReleaseDebugSymbols NO-SOURCE
+> Task :feature:settings:stripReleaseDebugSymbols NO-SOURCE
+> Task :core:widget:stripReleaseDebugSymbols NO-SOURCE
+> Task :feature:schedule:copyReleaseJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :feature:settings:copyReleaseJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :core:widget:copyReleaseJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :core:domain:compileKotlin UP-TO-DATE
+> Task :core:domain:compileJava NO-SOURCE
+> Task :core:domain:processResources NO-SOURCE
+> Task :core:domain:classes UP-TO-DATE
+> Task :core:domain:jar UP-TO-DATE
+> Task :core:data:javaPreCompileRelease UP-TO-DATE
+> Task :core:data:kspReleaseKotlin UP-TO-DATE
+> Task :core:widget:mergeReleaseResources UP-TO-DATE
+> Task :feature:schedule:mergeReleaseResources UP-TO-DATE
+> Task :feature:settings:mergeReleaseResources UP-TO-DATE
+> Task :feature:today:mergeReleaseResources UP-TO-DATE
+> Task :core:designsystem:checkReleaseAarMetadata UP-TO-DATE
+> Task :core:data:compileReleaseKotlin UP-TO-DATE
+> Task :core:designsystem:compileReleaseKotlin UP-TO-DATE
+> Task :core:designsystem:compileReleaseJavaWithJavac NO-SOURCE
+> Task :core:designsystem:bundleLibCompileToJarRelease UP-TO-DATE
+> Task :core:designsystem:bundleLibRuntimeToJarRelease UP-TO-DATE
+> Task :core:data:compileReleaseJavaWithJavac UP-TO-DATE
+> Task :core:designsystem:mergeReleaseGeneratedProguardFiles UP-TO-DATE
+> Task :core:designsystem:exportReleaseConsumerProguardFiles UP-TO-DATE
+> Task :core:designsystem:compressReleaseJavaRes UP-TO-DATE
+> Task :core:designsystem:createFullJarRelease UP-TO-DATE
+> Task :app:generateReleaseBuildConfig FROM-CACHE
+> Task :core:data:transformReleaseClassesWithAsm UP-TO-DATE
+> Task :core:data:bundleLibCompileToJarRelease UP-TO-DATE
+> Task :core:data:bundleLibRuntimeToJarRelease UP-TO-DATE
+> Task :core:data:mergeReleaseGeneratedProguardFiles UP-TO-DATE
+> Task :core:data:exportReleaseConsumerProguardFiles UP-TO-DATE
+> Task :core:data:prepareReleaseArtProfile UP-TO-DATE
+> Task :core:data:writeReleaseAarMetadata UP-TO-DATE
+> Task :core:data:extractDeepLinksRelease UP-TO-DATE
+> Task :core:data:processReleaseManifest UP-TO-DATE
+> Task :app:generateReleaseResources FROM-CACHE
+> Task :core:data:mapReleaseSourceSetPaths UP-TO-DATE
+> Task :core:data:compileReleaseLibraryResources UP-TO-DATE
+> Task :core:data:compressReleaseJavaRes UP-TO-DATE
+> Task :core:data:generateReleaseAssets UP-TO-DATE
+> Task :core:data:mergeReleaseAssets UP-TO-DATE
+> Task :core:data:createFullJarRelease UP-TO-DATE
+> Task :feature:settings:checkReleaseAarMetadata UP-TO-DATE
+> Task :feature:schedule:kspReleaseKotlin UP-TO-DATE
+> Task :core:data:extractProguardFiles UP-TO-DATE
+> Task :core:designsystem:generateReleaseLintModel UP-TO-DATE
+> Task :core:designsystem:extractDeepLinksForAarRelease UP-TO-DATE
+> Task :core:widget:kspReleaseKotlin UP-TO-DATE
+> Task :feature:settings:verifyReleaseResources UP-TO-DATE
+> Task :core:data:generateReleaseLintModel UP-TO-DATE
+> Task :core:data:prepareLintJarForPublish UP-TO-DATE
+> Task :core:data:checkReleaseAarMetadata UP-TO-DATE
+> Task :core:data:extractDeepLinksForAarRelease UP-TO-DATE
+> Task :core:designsystem:extractReleaseAnnotations UP-TO-DATE
+> Task :core:designsystem:mergeReleaseConsumerProguardFiles UP-TO-DATE
+> Task :core:designsystem:mergeReleaseJavaResource UP-TO-DATE
+> Task :core:designsystem:syncReleaseLibJars UP-TO-DATE
+> Task :core:designsystem:bundleReleaseLocalLintAar UP-TO-DATE
+> Task :core:data:extractReleaseAnnotations UP-TO-DATE
+> Task :core:data:mergeReleaseConsumerProguardFiles UP-TO-DATE
+> Task :core:data:mergeReleaseJavaResource UP-TO-DATE
+> Task :core:data:syncReleaseLibJars UP-TO-DATE
+> Task :core:data:bundleReleaseLocalLintAar UP-TO-DATE
+> Task :feature:schedule:compileReleaseKotlin UP-TO-DATE
+> Task :feature:schedule:compileReleaseJavaWithJavac UP-TO-DATE
+> Task :feature:today:kspReleaseKotlin FROM-CACHE
+> Task :core:data:lintVitalAnalyzeRelease UP-TO-DATE
+> Task :core:data:writeReleaseLintModelMetadata UP-TO-DATE
+> Task :feature:schedule:transformReleaseClassesWithAsm UP-TO-DATE
+> Task :feature:schedule:mergeReleaseGeneratedProguardFiles UP-TO-DATE
+> Task :core:designsystem:lintVitalAnalyzeRelease UP-TO-DATE
+> Task :feature:schedule:exportReleaseConsumerProguardFiles UP-TO-DATE
+> Task :feature:schedule:bundleLibCompileToJarRelease UP-TO-DATE
+> Task :core:designsystem:writeReleaseLintModelMetadata UP-TO-DATE
+> Task :core:data:generateReleaseLintVitalModel UP-TO-DATE
+> Task :core:data:stripReleaseDebugSymbols NO-SOURCE
+> Task :feature:schedule:bundleLibRuntimeToJarRelease UP-TO-DATE
+> Task :core:data:copyReleaseJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :core:data:bundleReleaseAar UP-TO-DATE
+> Task :feature:schedule:compressReleaseJavaRes UP-TO-DATE
+> Task :feature:schedule:createFullJarRelease UP-TO-DATE
+> Task :app:packageReleaseResources FROM-CACHE
+> Task :core:data:mergeReleaseResources UP-TO-DATE
+> Task :core:designsystem:generateReleaseLintVitalModel UP-TO-DATE
+> Task :core:data:verifyReleaseResources UP-TO-DATE
+> Task :core:data:assembleRelease UP-TO-DATE
+> Task :core:designsystem:stripReleaseDebugSymbols NO-SOURCE
+> Task :core:designsystem:copyReleaseJniLibsProjectAndLocalJars UP-TO-DATE
+> Task :core:designsystem:bundleReleaseAar UP-TO-DATE
+> Task :core:widget:compileReleaseKotlin UP-TO-DATE
+> Task :core:designsystem:mergeReleaseResources UP-TO-DATE
+> Task :feature:schedule:generateReleaseLintModel UP-TO-DATE
+> Task :app:processReleaseNavigationResources FROM-CACHE
+> Task :core:widget:compileReleaseJavaWithJavac UP-TO-DATE
+> Task :core:designsystem:verifyReleaseResources UP-TO-DATE
+> Task :core:designsystem:assembleRelease UP-TO-DATE
+> Task :feature:schedule:checkReleaseAarMetadata UP-TO-DATE
+> Task :core:widget:transformReleaseClassesWithAsm UP-TO-DATE
+> Task :core:widget:bundleLibCompileToJarRelease UP-TO-DATE
+> Task :core:widget:bundleLibRuntimeToJarRelease UP-TO-DATE
+> Task :core:widget:mergeReleaseGeneratedProguardFiles UP-TO-DATE
+> Task :core:widget:exportReleaseConsumerProguardFiles UP-TO-DATE
+> Task :feature:schedule:extractReleaseAnnotations UP-TO-DATE
+> Task :feature:schedule:mergeReleaseConsumerProguardFiles UP-TO-DATE
+> Task :core:widget:compressReleaseJavaRes UP-TO-DATE
+> Task :core:widget:createFullJarRelease UP-TO-DATE
+> Task :feature:schedule:mergeReleaseJavaResource UP-TO-DATE
+> Task :app:parseReleaseLocalResources FROM-CACHE
+> Task :feature:schedule:syncReleaseLibJars UP-TO-DATE
+> Task :feature:schedule:bundleReleaseLocalLintAar UP-TO-DATE
+> Task :feature:settings:kspReleaseKotlin UP-TO-DATE
+> Task :feature:schedule:lintVitalAnalyzeRelease UP-TO-DATE
+> Task :core:widget:generateReleaseLintModel UP-TO-DATE
+> Task :feature:schedule:generateReleaseLintVitalModel UP-TO-DATE
+> Task :feature:schedule:bundleReleaseAar UP-TO-DATE
+> Task :core:widget:checkReleaseAarMetadata UP-TO-DATE
+> Task :feature:schedule:verifyReleaseResources UP-TO-DATE
+> Task :feature:schedule:assembleRelease UP-TO-DATE
+> Task :feature:settings:compileReleaseKotlin UP-TO-DATE
+> Task :app:mergeReleaseNativeLibs
+> Task :core:widget:extractReleaseAnnotations UP-TO-DATE
+> Task :feature:settings:compileReleaseJavaWithJavac UP-TO-DATE
+> Task :core:widget:mergeReleaseConsumerProguardFiles UP-TO-DATE
+> Task :app:generateReleaseRFile FROM-CACHE
+> Task :core:widget:mergeReleaseJavaResource UP-TO-DATE
+> Task :core:widget:syncReleaseLibJars UP-TO-DATE
+> Task :core:widget:bundleReleaseLocalLintAar UP-TO-DATE
+> Task :feature:settings:transformReleaseClassesWithAsm UP-TO-DATE
+> Task :feature:settings:mergeReleaseGeneratedProguardFiles UP-TO-DATE
+> Task :feature:settings:exportReleaseConsumerProguardFiles UP-TO-DATE
+> Task :feature:settings:bundleLibCompileToJarRelease UP-TO-DATE
+> Task :feature:settings:bundleLibRuntimeToJarRelease UP-TO-DATE
+> Task :feature:settings:compressReleaseJavaRes UP-TO-DATE
+> Task :feature:settings:createFullJarRelease UP-TO-DATE
+> Task :core:widget:lintVitalAnalyzeRelease UP-TO-DATE
+> Task :feature:settings:generateReleaseLintModel UP-TO-DATE
+> Task :core:widget:generateReleaseLintVitalModel UP-TO-DATE
+> Task :core:widget:bundleReleaseAar UP-TO-DATE
+> Task :app:javaPreCompileRelease FROM-CACHE
+> Task :core:widget:verifyReleaseResources UP-TO-DATE
+> Task :core:widget:assembleRelease UP-TO-DATE
+> Task :feature:settings:extractReleaseAnnotations UP-TO-DATE
+> Task :feature:settings:mergeReleaseConsumerProguardFiles UP-TO-DATE
+> Task :feature:settings:mergeReleaseJavaResource UP-TO-DATE
+> Task :feature:settings:syncReleaseLibJars UP-TO-DATE
+> Task :feature:settings:bundleReleaseLocalLintAar UP-TO-DATE
+> Task :feature:settings:lintVitalAnalyzeRelease UP-TO-DATE
+
+> Task :app:stripReleaseDebugSymbols
+Unable to strip the following libraries, packaging them as they are: libandroidx.graphics.path.so, libdatastore_shared_counter.so. Run with --info option to learn more.
+
+> Task :feature:settings:generateReleaseLintVitalModel UP-TO-DATE
+> Task :app:mapReleaseSourceSetPaths
+> Task :feature:settings:bundleReleaseAar UP-TO-DATE
+> Task :feature:settings:assembleRelease UP-TO-DATE
+> Task :app:extractReleaseNativeSymbolTables FROM-CACHE
+> Task :app:mergeReleaseNativeDebugMetadata NO-SOURCE
+> Task :app:compileReleaseNavigationResources FROM-CACHE
+> Task :app:mergeReleaseArtProfile
+> Task :feature:today:compileReleaseKotlin FROM-CACHE
+> Task :feature:today:compileReleaseJavaWithJavac UP-TO-DATE
+> Task :feature:today:transformReleaseClassesWithAsm UP-TO-DATE
+> Task :feature:today:mergeReleaseGeneratedProguardFiles UP-TO-DATE
+> Task :feature:today:exportReleaseConsumerProguardFiles UP-TO-DATE
+> Task :feature:today:bundleLibCompileToJarRelease UP-TO-DATE
+> Task :feature:today:bundleLibRuntimeToJarRelease UP-TO-DATE
+> Task :feature:today:compressReleaseJavaRes UP-TO-DATE
+> Task :feature:today:createFullJarRelease UP-TO-DATE
+> Task :feature:today:generateReleaseLintModel UP-TO-DATE
+> Task :app:checkReleaseAarMetadata
+> Task :feature:today:checkReleaseAarMetadata UP-TO-DATE
+> Task :feature:today:extractReleaseAnnotations UP-TO-DATE
+> Task :feature:today:mergeReleaseConsumerProguardFiles UP-TO-DATE
+> Task :feature:today:mergeReleaseJavaResource UP-TO-DATE
+> Task :feature:today:syncReleaseLibJars UP-TO-DATE
+> Task :feature:today:bundleReleaseLocalLintAar UP-TO-DATE
+> Task :feature:today:lintVitalAnalyzeRelease UP-TO-DATE
+> Task :feature:today:generateReleaseLintVitalModel UP-TO-DATE
+> Task :feature:today:bundleReleaseAar UP-TO-DATE
+> Task :feature:today:verifyReleaseResources UP-TO-DATE
+> Task :feature:today:assembleRelease UP-TO-DATE
+> Task :app:checkReleaseDuplicateClasses
+> Task :app:mergeReleaseResources FROM-CACHE
+> Task :app:createReleaseCompatibleScreenManifests
+> Task :app:extractDeepLinksRelease FROM-CACHE
+> Task :app:processReleaseMainManifest FROM-CACHE
+> Task :app:processReleaseManifest FROM-CACHE
+> Task :app:processReleaseManifestForPackage FROM-CACHE
+> Task :app:processReleaseResources FROM-CACHE
+> Task :app:extractProguardFiles
+> Task :app:mergeReleaseStartupProfile UP-TO-DATE
+> Task :app:generateReleaseAssets UP-TO-DATE
+> Task :app:mergeReleaseAssets
+> Task :app:compressReleaseAssets FROM-CACHE
+> Task :app:extractReleaseVersionControlInfo
+> Task :app:collectReleaseDependencies
+> Task :app:sdkReleaseDependencyData
+> Task :app:validateSigningRelease
+> Task :app:writeReleaseAppMetadata
+> Task :app:writeReleaseSigningConfigVersions
+> Task :app:kspReleaseKotlin
+> Task :app:compileReleaseKotlin
+> Task :app:compileReleaseJavaWithJavac
+> Task :app:hiltCollectClassesRelease
+> Task :app:hiltAggregateDepsRelease FROM-CACHE
+> Task :app:hiltJavaCompileRelease
+> Task :app:compressReleaseJavaRes FROM-CACHE
+> Task :app:generateReleaseLintVitalReportModel
+> Task :app:transformReleaseClassesWithAsm
+> Task :app:mergeReleaseGeneratedProguardFiles
+> Task :app:expandReleaseArtProfileWildcards
+> Task :app:mergeReleaseJavaResource
+> Task :app:produceReleaseComposeMapping
+> Task :app:reportReleaseComposeMappingErrors
+> Task :app:lintVitalAnalyzeRelease
+> Task :app:minifyReleaseWithR8
+> Task :app:lintVitalReportRelease
+> Task :app:lintVitalRelease
+> Task :app:mergeReleaseComposeMapping FROM-CACHE
+> Task :app:convertShrunkResourcesToBinaryRelease
+> Task :app:compileReleaseArtProfile
+> Task :app:optimizeReleaseResources
+> Task :app:packageRelease
+> Task :app:createReleaseApkListingFileRedirect
+> Task :app:assembleRelease
+
+BUILD SUCCESSFUL in 1m 33s
+307 actionable tasks: 36 executed, 21 from cache, 250 up-to-date
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.6.0/userguide/configuration_cache_enabling.html
