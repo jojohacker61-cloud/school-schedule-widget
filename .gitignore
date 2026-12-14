@@ -15,6 +15,14 @@ keystore.properties
 *.jks
 *.keystore
 
+# release output and notes
+dist/
+notes/
+release-notes-*.md
+
+# local build logs
+sign-build*.txt
+
 # os / logs
 .DS_Store
 Thumbs.db

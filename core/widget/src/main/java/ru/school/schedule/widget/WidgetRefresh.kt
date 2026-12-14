@@ -3,9 +3,15 @@ package ru.school.schedule.widget
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Context
+import android.util.Log
 import androidx.glance.appwidget.GlanceAppWidgetManager
 import androidx.glance.appwidget.updateAll
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import ru.school.schedule.domain.alarm.LessonNotificationScheduler
 import ru.school.schedule.domain.alarm.ScheduleAlarmScheduler
 import ru.school.schedule.domain.model.DayFilter
@@ -18,6 +24,16 @@ import java.time.ZonedDateTime
  */
 object WidgetRefresh {
 
+    private const val TAG = "WidgetRefresh"
+
+    /**
+     * A widget id is only known to the launcher once the configure activity has
+     * returned `RESULT_OK`. Updates requested from that activity are therefore
+     * deferred to this process-wide scope and retried while the host registers
+     * the instance.
+     */
+    private val refreshScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
     fun appWidgetIds(context: Context): IntArray {
         val manager = AppWidgetManager.getInstance(context)
         return manager.getAppWidgetIds(
@@ -27,16 +43,42 @@ object WidgetRefresh {
 
     fun hasWidgets(context: Context): Boolean = appWidgetIds(context).isNotEmpty()
 
+    /**
+     * Schedules a refresh of one instance without blocking the caller. Safe to
+     * call right before `Activity.finish()`.
+     */
+    fun requestWidgetRefresh(context: Context, appWidgetId: Int) {
+        val appContext = context.applicationContext
+        refreshScope.launch {
+            repeat(ATTEMPTS) { attempt ->
+                val glanceId = runCatching {
+                    GlanceAppWidgetManager(appContext).getGlanceIdBy(appWidgetId)
+                }.getOrNull()
+                if (glanceId != null) {
+                    val updated = runCatching { ScheduleWidget().update(appContext, glanceId) }
+                        .onFailure { Log.w(TAG, "update of $appWidgetId failed", it) }
+                        .isSuccess
+                    if (updated) {
+                        runCatching { reschedule(appContext) }
+                            .onFailure { Log.e(TAG, "reschedule failed", it) }
+                        return@launch
+                    }
+                }
+                delay(RETRY_DELAY_MS * (attempt + 1))
+            }
+            // The host never reported the id in time. Refresh everything that
+            // exists; the launcher's own APPWIDGET_UPDATE will render the rest.
+            Log.w(TAG, "widget $appWidgetId not registered in time, refreshing all")
+            runCatching { ScheduleWidget().updateAll(appContext) }
+                .onFailure { Log.e(TAG, "fallback updateAll failed", it) }
+            runCatching { reschedule(appContext) }
+                .onFailure { Log.e(TAG, "fallback reschedule failed", it) }
+        }
+    }
+
     suspend fun refreshAll(context: Context) {
         val appContext = context.applicationContext
         ScheduleWidget().updateAll(appContext)
-        reschedule(appContext)
-    }
-
-    suspend fun refreshWidget(context: Context, appWidgetId: Int) {
-        val appContext = context.applicationContext
-        val glanceId = GlanceAppWidgetManager(appContext).getGlanceIdBy(appWidgetId)
-        ScheduleWidget().update(appContext, glanceId)
         reschedule(appContext)
     }
 
@@ -67,4 +109,7 @@ object WidgetRefresh {
             minutesBefore = settings.notifyMinutesBefore,
         )
     }
+
+    private const val ATTEMPTS = 8
+    private const val RETRY_DELAY_MS = 300L
 }

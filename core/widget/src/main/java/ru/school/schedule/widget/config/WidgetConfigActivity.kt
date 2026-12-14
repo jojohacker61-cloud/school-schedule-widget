@@ -3,6 +3,7 @@ package ru.school.schedule.widget.config
 import android.appwidget.AppWidgetManager
 import android.content.res.Configuration
 import android.os.Bundle
+import android.util.Log
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -78,8 +79,20 @@ class WidgetConfigActivity : ComponentActivity() {
 
     private fun saveAndFinish() {
         lifecycleScope.launch {
-            viewModelInstance.saveCurrent()
-            WidgetRefresh.refreshWidget(this@WidgetConfigActivity, appWidgetId)
+            val saved = runCatching { viewModelInstance.saveCurrent() }
+                .onFailure { Log.e(TAG, "saving widget profile failed", it) }
+                .isSuccess
+            if (!saved) {
+                Toast.makeText(
+                    this@WidgetConfigActivity,
+                    R.string.widget_config_save_failed,
+                    Toast.LENGTH_SHORT,
+                ).show()
+                return@launch
+            }
+            // The launcher only accepts the instance after RESULT_OK, so the
+            // refresh has to be queued before that and run in an app-wide scope.
+            WidgetRefresh.requestWidgetRefresh(applicationContext, appWidgetId)
             setResult(RESULT_OK)
             finish()
         }
@@ -87,13 +100,19 @@ class WidgetConfigActivity : ComponentActivity() {
 
     private fun applyToAll() {
         lifecycleScope.launch {
-            viewModelInstance.applyToAll()
-            WidgetRefresh.refreshAll(this@WidgetConfigActivity)
+            val applied = runCatching {
+                viewModelInstance.applyToAll()
+                WidgetRefresh.refreshAll(this@WidgetConfigActivity)
+            }.onFailure { Log.e(TAG, "applying theme to all widgets failed", it) }.isSuccess
             Toast.makeText(
                 this@WidgetConfigActivity,
-                R.string.widget_config_apply_all_done,
+                if (applied) R.string.widget_config_apply_all_done else R.string.widget_config_save_failed,
                 Toast.LENGTH_SHORT,
             ).show()
         }
+    }
+
+    private companion object {
+        const val TAG = "WidgetConfigActivity"
     }
 }
