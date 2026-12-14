@@ -11,7 +11,7 @@
 экземпляра виджета, Room + DataStore, нативные `Chronometer` и точные будильники вместо
 фоновых таймеров.
 
-[![Скачать APK](https://img.shields.io/badge/APK-0.1.0--beta-3DDC84?logo=android&logoColor=white)](https://github.com/jojohacker61-cloud/school-schedule-widget/releases/latest)
+[![Скачать APK](https://img.shields.io/badge/APK-0.1.0--beta-3DDC84?logo=android&logoColor=white)](https://github.com/jojohacker61-cloud/school-schedule-widget/releases/tag/v0.1.0-beta)
 
 Страница проекта: <https://jojohacker61-cloud.github.io/school-schedule-widget/>
 
@@ -39,7 +39,7 @@
 ## Установка
 
 1. Скачайте `school-schedule-0.1.0-beta.apk` со страницы
-   [Releases](https://github.com/jojohacker61-cloud/school-schedule-widget/releases/latest).
+   [Releases](https://github.com/jojohacker61-cloud/school-schedule-widget/releases/tag/v0.1.0-beta).
 2. Разрешите установку из неизвестных источников для файлового менеджера или браузера.
 3. Откройте APK и установите. Android 8.0+ (API 26), ARM и x86 — APK универсальный.
 4. Запустите приложение, добавьте виджет: «Виджеты» → «Добавить виджет на экран»
