@@ -24,6 +24,13 @@
 -keep class * extends androidx.glance.appwidget.GlanceAppWidget { *; }
 -keep class * extends androidx.glance.appwidget.GlanceAppWidgetReceiver { *; }
 
+# WorkManager создаёт InputMerger и Worker по имени через рефлексию.
+# В release R8 удалял конструктор OverwritingInputMerger, из-за чего
+# Glance SessionWorker падал с «Could not create Input Merger» ещё до запуска,
+# и виджет навсегда оставался на initialLayout («Загрузка расписания…»).
+-keep class * extends androidx.work.InputMerger { <init>(); }
+-keep class * extends androidx.work.ListenableWorker { <init>(...); }
+
 # Keep widget entry point and generated Hilt modules used from Gradle-instantiated receivers.
 -keep class ru.school.schedule.widget.** { *; }
 

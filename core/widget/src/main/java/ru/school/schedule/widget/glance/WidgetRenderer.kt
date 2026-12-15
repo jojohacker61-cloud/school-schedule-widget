@@ -52,6 +52,13 @@ import ru.school.schedule.widget.R
 import ru.school.schedule.widget.WidgetLayoutClass
 import ru.school.schedule.widget.WidgetSizes
 
+/**
+ * Glance has an overload [ColorProvider] taking a `@ColorRes Int`, which is chosen by Kotlin
+ * when an ARGB `Int` is passed. The launcher then tries to resolve the colour value as a
+ * resource id and the widget fails with «Can't load widget». Always wrap ARGB values in [Color].
+ */
+private fun fixedColor(argb: Int): ColorProvider = ColorProvider(Color(argb))
+
 private fun Int.withAlpha(percent: Int): Int {
     val alpha = (percent.coerceIn(0, 100) * 255) / 100
     return (this and 0x00FFFFFF) or (alpha shl 24)
@@ -160,7 +167,7 @@ private fun HeaderRow(
             Text(
                 text = model.headerTop,
                 style = TextStyle(
-                    color = ColorProvider(muted),
+                    color = fixedColor(muted),
                     fontSize = if (compact) 11.sp else 12.sp,
                     fontWeight = FontWeight.Medium,
                 ),
@@ -177,7 +184,7 @@ private fun HeaderRow(
                 Text(
                     text = model.headerAccent,
                     style = TextStyle(
-                        color = ColorProvider(accent),
+                        color = fixedColor(accent),
                         fontSize = if (compact) 9.sp else 10.sp,
                         fontWeight = FontWeight.Bold,
                     ),
@@ -234,7 +241,7 @@ private fun ActiveContent(
             Text(
                 text = model.subjectTitle,
                 style = TextStyle(
-                    color = ColorProvider(contentColor),
+                    color = fixedColor(contentColor),
                     fontSize = titleSize.sp,
                     fontWeight = FontWeight.Bold,
                     fontFamily = profile.text.font.toGlanceFamily(),
@@ -245,7 +252,7 @@ private fun ActiveContent(
                 Text(
                     text = "каб. ${model.room}",
                     style = TextStyle(
-                        color = ColorProvider(muted),
+                        color = fixedColor(muted),
                         fontSize = (if (compact) 10f else 11f).sp,
                     ),
                     maxLines = 1,
@@ -254,7 +261,7 @@ private fun ActiveContent(
             if (profile.content.showTeacher && model.teacher.isNotBlank()) {
                 Text(
                     text = model.teacher,
-                    style = TextStyle(color = ColorProvider(muted), fontSize = 10.sp),
+                    style = TextStyle(color = fixedColor(muted), fontSize = 10.sp),
                     maxLines = 1,
                 )
             }
@@ -284,13 +291,13 @@ private fun ActiveContent(
         Row(verticalAlignment = Alignment.Vertical.CenterVertically) {
             Text(
                 text = model.nextPrefix,
-                style = TextStyle(color = ColorProvider(muted), fontSize = 11.sp),
+                style = TextStyle(color = fixedColor(muted), fontSize = 11.sp),
             )
             Spacer(GlanceModifier.width(5.dp))
             Text(
                 text = model.nextTitle,
                 style = TextStyle(
-                    color = ColorProvider(contentColor),
+                    color = fixedColor(contentColor),
                     fontSize = 11.sp,
                     fontWeight = FontWeight.Medium,
                 ),
@@ -331,7 +338,7 @@ private fun Countdown(
             Text(
                 text = model.countdownValue,
                 style = TextStyle(
-                    color = ColorProvider(accent),
+                    color = fixedColor(accent),
                     fontSize = (if (compact) 20f else 24f).sp,
                     fontWeight = FontWeight.Bold,
                 ),
@@ -340,7 +347,7 @@ private fun Countdown(
             if (model.countdownLabel.isNotBlank()) {
                 Text(
                     text = model.countdownLabel,
-                    style = TextStyle(color = ColorProvider(muted), fontSize = 9.sp),
+                    style = TextStyle(color = fixedColor(muted), fontSize = 9.sp),
                     maxLines = 1,
                 )
             }
@@ -388,8 +395,8 @@ private fun ProgressBlock(
         ProgressStyle.BAR -> LinearProgressIndicator(
             progress = model.progress,
             modifier = GlanceModifier.fillMaxWidth().height(4.dp),
-            color = ColorProvider(accent),
-            backgroundColor = ColorProvider(track),
+            color = fixedColor(accent),
+            backgroundColor = fixedColor(track),
         )
 
         ProgressStyle.SEGMENTS -> {
@@ -419,7 +426,7 @@ private fun ProgressBlock(
                     Text(
                         text = "${(model.progress * 100).toInt()}%",
                         style = TextStyle(
-                            color = ColorProvider(accent),
+                            color = fixedColor(accent),
                             fontSize = 9.sp,
                             fontWeight = FontWeight.Bold,
                         ),
@@ -429,7 +436,7 @@ private fun ProgressBlock(
                     Spacer(GlanceModifier.width(6.dp))
                     Text(
                         text = "прошло",
-                        style = TextStyle(color = ColorProvider(muted), fontSize = 9.sp),
+                        style = TextStyle(color = fixedColor(muted), fontSize = 9.sp),
                     )
                 }
             }
@@ -451,7 +458,7 @@ private fun LessonLine(
         Text(
             text = row.number.toString(),
             style = TextStyle(
-                color = ColorProvider(if (row.isCurrent) accent else muted),
+                color = fixedColor(if (row.isCurrent) accent else muted),
                 fontSize = 10.sp,
                 fontWeight = FontWeight.Bold,
             ),
@@ -461,7 +468,7 @@ private fun LessonLine(
             Text(
                 text = if (row.isCancelled) "— ${row.title}" else row.title,
                 style = TextStyle(
-                    color = ColorProvider(
+                    color = fixedColor(
                         if (row.isCancelled) muted else if (row.isCurrent) accent else contentColor,
                     ),
                     fontSize = 11.sp,
@@ -473,7 +480,7 @@ private fun LessonLine(
         if (row.room.isNotBlank()) {
             Text(
                 text = row.room,
-                style = TextStyle(color = ColorProvider(muted), fontSize = 10.sp),
+                style = TextStyle(color = fixedColor(muted), fontSize = 10.sp),
                 maxLines = 1,
             )
         }
@@ -503,7 +510,7 @@ private fun IdleContent(
         Text(
             text = if (model.subjectTitle.isNotBlank()) model.subjectTitle else model.headerTop,
             style = TextStyle(
-                color = ColorProvider(contentColor),
+                color = fixedColor(contentColor),
                 fontSize = (if (compact) 15f else 17f).sp,
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center,
@@ -515,7 +522,7 @@ private fun IdleContent(
             Text(
                 text = model.message,
                 style = TextStyle(
-                    color = ColorProvider(muted),
+                    color = fixedColor(muted),
                     fontSize = 10.sp,
                     textAlign = TextAlign.Center,
                 ),
@@ -532,7 +539,7 @@ private fun IdleContent(
             ) {
                 Text(
                     text = model.lastBellText,
-                    style = TextStyle(color = ColorProvider(accent), fontSize = 9.sp),
+                    style = TextStyle(color = fixedColor(accent), fontSize = 9.sp),
                 )
             }
         }
