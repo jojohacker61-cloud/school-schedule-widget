@@ -66,12 +66,27 @@ function Stop-Release([string]$Message) {
 }
 
 function Invoke-Checked([string]$FilePath, [string[]]$Arguments) {
-    # Merge stderr into the success stream: git and gh print progress and
-    # harmless warnings there, and PowerShell 5.1 would otherwise surface them
-    # as error records. The exit code remains the source of truth.
-    & $FilePath @Arguments 2>&1 | ForEach-Object { Write-Host $_ }
-    if ($LASTEXITCODE -ne 0) {
-        Stop-Release "команда '$FilePath $($Arguments -join ' ')' завершилась с кодом $LASTEXITCODE"
+    # git and gh print progress and harmless warnings to stderr. With
+    # $ErrorActionPreference = 'Stop', PowerShell 5.1 turns those into
+    # terminating NativeCommandError records, so collect the output while
+    # temporarily relaxing the preference and use the exit code as the truth.
+    $previous = $ErrorActionPreference
+    $ErrorActionPreference = 'Continue'
+    try {
+        $output = & $FilePath @Arguments 2>&1
+        $code = $LASTEXITCODE
+    } finally {
+        $ErrorActionPreference = $previous
+    }
+    $output | ForEach-Object {
+        if ($_ -is [System.Management.Automation.ErrorRecord]) {
+            Write-Host $_.Exception.Message
+        } else {
+            Write-Host $_
+        }
+    }
+    if ($code -ne 0) {
+        Stop-Release "команда '$FilePath $($Arguments -join ' ')' завершилась с кодом $code"
     }
 }
 
