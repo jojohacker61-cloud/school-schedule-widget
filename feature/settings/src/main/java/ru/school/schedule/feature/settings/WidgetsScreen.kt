@@ -233,7 +233,7 @@ private fun WidgetProfileCard(
                 model = model,
                 profile = profile,
                 colors = colors,
-                height = 170.dp,
+                height = 190.dp,
                 timeFormat = settings.timeFormat,
             )
         } else {

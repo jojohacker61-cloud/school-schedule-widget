@@ -2,8 +2,13 @@ package ru.school.schedule.widget.glance
 
 import android.content.ComponentName
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Paint
+import android.graphics.RectF
 import android.os.SystemClock
 import android.util.TypedValue
+import android.view.View
 import android.widget.RemoteViews
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -51,6 +56,7 @@ import ru.school.schedule.domain.widget.WidgetUiModel
 import ru.school.schedule.widget.R
 import ru.school.schedule.widget.WidgetLayoutClass
 import ru.school.schedule.widget.WidgetSizes
+import kotlin.math.roundToInt
 
 /**
  * Glance has an overload [ColorProvider] taking a `@ColorRes Int`, which is chosen by Kotlin
@@ -382,6 +388,10 @@ private fun Chronometer(
     )
 }
 
+private const val SEGMENT_COUNT = 10
+private const val RING_SIZE_DP = 26f
+
+@OptIn(ExperimentalGlanceRemoteViewsApi::class)
 @Composable
 private fun ProgressBlock(
     model: WidgetUiModel,
@@ -389,58 +399,112 @@ private fun ProgressBlock(
     accent: Int,
     muted: Int,
 ) {
+    val context = LocalContext.current
+    val progress = model.progress.coerceIn(0f, 1f)
+    val thicknessDp = profile.progress.thicknessDp.coerceIn(2f, 16f)
     val track = muted.withAlpha(30)
     when (profile.progress.style) {
         ProgressStyle.NONE -> Unit
         ProgressStyle.BAR -> LinearProgressIndicator(
-            progress = model.progress,
-            modifier = GlanceModifier.fillMaxWidth().height(4.dp),
+            progress = progress,
+            modifier = GlanceModifier.fillMaxWidth().height(thicknessDp.dp),
             color = fixedColor(accent),
             backgroundColor = fixedColor(track),
         )
 
         ProgressStyle.SEGMENTS -> {
-            val filled = (model.progress.coerceIn(0f, 1f) * 10f).toInt()
+            // Glance rows accept at most 10 children, so gaps are drawn by the
+            // padding of each weighted segment instead of separate spacers.
+            val filled = (progress * SEGMENT_COUNT).toInt()
             Row(modifier = GlanceModifier.fillMaxWidth()) {
-                repeat(10) { index ->
+                repeat(SEGMENT_COUNT) { index ->
                     Box(
                         modifier = GlanceModifier
                             .defaultWeight()
-                            .height(4.dp)
-                            .background(Color(if (index < filled) accent else track))
-                            .cornerRadius(2.dp),
-                    ) {}
-                    if (index < 9) Spacer(GlanceModifier.width(2.dp))
+                            .height(thicknessDp.dp)
+                            .padding(horizontal = 1.dp),
+                    ) {
+                        Box(
+                            modifier = GlanceModifier
+                                .fillMaxSize()
+                                .background(Color(if (index < filled) accent else track))
+                                .cornerRadius(2.dp),
+                        ) {}
+                    }
                 }
             }
         }
 
         ProgressStyle.RING -> {
-            Row(verticalAlignment = Alignment.Vertical.CenterVertically) {
-                Box(
-                    modifier = GlanceModifier
-                        .background(Color(accent.withAlpha(24)))
-                        .cornerRadius(50.dp)
-                        .padding(horizontal = 8.dp, vertical = 2.dp),
-                ) {
-                    Text(
-                        text = "${(model.progress * 100).toInt()}%",
-                        style = TextStyle(
-                            color = fixedColor(accent),
-                            fontSize = 9.sp,
-                            fontWeight = FontWeight.Bold,
-                        ),
-                    )
-                }
-                if (profile.progress.showElapsed) {
-                    Spacer(GlanceModifier.width(6.dp))
-                    Text(
-                        text = "прошло",
-                        style = TextStyle(color = fixedColor(muted), fontSize = 9.sp),
-                    )
-                }
+            val ring = remember(
+                context,
+                progress,
+                accent,
+                track,
+                thicknessDp,
+                profile.progress.showElapsed,
+            ) {
+                buildRingRemoteViews(
+                    context = context,
+                    progress = progress,
+                    accent = accent,
+                    muted = muted,
+                    track = track,
+                    thicknessDp = thicknessDp,
+                    showElapsed = profile.progress.showElapsed,
+                )
             }
+            AndroidRemoteViews(
+                remoteViews = ring,
+                modifier = GlanceModifier.height(RING_SIZE_DP.dp),
+            )
         }
+    }
+}
+
+/**
+ * Circular progress in Glance has no native primitive. The ring is painted into
+ * a small bitmap and shown through a plain RemoteViews layout, which every
+ * launcher renders reliably.
+ */
+private fun buildRingRemoteViews(
+    context: Context,
+    progress: Float,
+    accent: Int,
+    muted: Int,
+    track: Int,
+    thicknessDp: Float,
+    showElapsed: Boolean,
+): RemoteViews {
+    val density = context.resources.displayMetrics.density
+    val sizePx = (RING_SIZE_DP * density).roundToInt().coerceAtLeast(16)
+    val bitmap = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
+    val canvas = Canvas(bitmap)
+    val stroke = thicknessDp.coerceIn(2f, 6f).coerceAtMost(RING_SIZE_DP / 3f) * density
+    val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
+        style = Paint.Style.STROKE
+        strokeWidth = stroke
+        strokeCap = Paint.Cap.ROUND
+    }
+    val inset = stroke / 2f + 1f
+    val bounds = RectF(inset, inset, sizePx - inset, sizePx - inset)
+    paint.color = track
+    canvas.drawArc(bounds, 0f, 360f, false, paint)
+    if (progress > 0f) {
+        paint.color = accent
+        canvas.drawArc(bounds, -90f, 360f * progress, false, paint)
+    }
+
+    return RemoteViews(context.packageName, R.layout.widget_progress_ring).apply {
+        setImageViewBitmap(R.id.widget_progress_ring, bitmap)
+        setTextViewText(R.id.widget_progress_ring_percent, "${(progress * 100).roundToInt()}%")
+        setTextColor(R.id.widget_progress_ring_percent, accent)
+        setTextViewText(R.id.widget_progress_ring_elapsed, "прошло")
+        setTextColor(R.id.widget_progress_ring_elapsed, muted)
+        setViewVisibility(
+            R.id.widget_progress_ring_elapsed,
+            if (showElapsed) View.VISIBLE else View.GONE,
+        )
     }
 }
 

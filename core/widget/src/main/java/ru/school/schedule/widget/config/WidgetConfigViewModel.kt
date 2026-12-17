@@ -5,12 +5,14 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import ru.school.schedule.designsystem.theme.WidgetColors
 import ru.school.schedule.designsystem.theme.WidgetTheme
 import ru.school.schedule.domain.model.AppSettings
@@ -104,8 +106,9 @@ class WidgetConfigViewModel(
     suspend fun applyToAll() {
         if (!initialized) return
         val profile = _state.value.profile
-        dependencies.widgets.save(profile)
-        dependencies.widgets.applyToAll(profile)
+        withContext(Dispatchers.IO) {
+            dependencies.widgets.applyToAll(profile)
+        }
     }
 
     companion object {

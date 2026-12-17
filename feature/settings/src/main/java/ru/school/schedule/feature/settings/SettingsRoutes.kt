@@ -14,6 +14,7 @@ fun SettingsRoute(
     onOpenGeneral: () -> Unit,
     onOpenHyperOs: () -> Unit,
     onOpenBackup: () -> Unit,
+    onOpenAbout: () -> Unit,
     onBack: () -> Unit,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
@@ -28,6 +29,7 @@ fun SettingsRoute(
         onOpenGeneral = onOpenGeneral,
         onOpenHyperOs = onOpenHyperOs,
         onOpenBackup = onOpenBackup,
+        onOpenAbout = onOpenAbout,
         onBack = onBack,
     )
 }
@@ -92,4 +94,12 @@ fun BackupRoute(
         },
         onBack = onBack,
     )
+}
+
+@Composable
+fun AboutRoute(
+    appVersion: String,
+    onBack: () -> Unit,
+) {
+    AboutScreen(appVersion = appVersion, onBack = onBack)
 }

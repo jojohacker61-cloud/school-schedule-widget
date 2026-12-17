@@ -36,13 +36,20 @@ class WidgetProfileRepositoryImpl @Inject constructor(
     override suspend fun applyToAll(profile: WidgetProfile) {
         val stamped = profile.copy(updatedAtEpochMs = System.currentTimeMillis())
         store.update { current ->
-            if (current.isEmpty()) {
-                listOf(stamped)
-            } else {
-                current.map { existing ->
-                    stamped.copy(appWidgetId = existing.appWidgetId)
-                }
-            }
+            // The edited instance must stay in the set even before the host has
+            // registered it (freshly placed widget), so its id is always included.
+            val ids = (current.map { it.appWidgetId } + stamped.appWidgetId)
+                .distinct()
+                .sorted()
+            ids.map { id -> stamped.copy(appWidgetId = id) }
+        }
+        version.incrementAndGet()
+    }
+
+    override suspend fun applyThemeToAll(theme: ThemeSpec) {
+        val now = System.currentTimeMillis()
+        store.update { current ->
+            current.map { profile -> profile.copy(theme = theme, updatedAtEpochMs = now) }
         }
         version.incrementAndGet()
     }

@@ -7,6 +7,7 @@ import ru.school.schedule.domain.model.DayFilter
 import ru.school.schedule.domain.model.DayState
 import ru.school.schedule.domain.model.Lesson
 import ru.school.schedule.domain.model.Subject
+import ru.school.schedule.domain.model.ThemeSpec
 import ru.school.schedule.domain.model.WeekParity
 import ru.school.schedule.domain.widget.WidgetProfile
 import java.time.LocalDate
@@ -59,7 +60,8 @@ interface WidgetProfileRepository {
     suspend fun save(profile: WidgetProfile)
     suspend fun delete(appWidgetId: Int)
     suspend fun applyToAll(profile: WidgetProfile)
-    suspend fun ensure(appWidgetId: Int, defaultTheme: ru.school.schedule.domain.model.ThemeSpec)
+    suspend fun applyThemeToAll(theme: ThemeSpec)
+    suspend fun ensure(appWidgetId: Int, defaultTheme: ThemeSpec)
     suspend fun prune(existingIds: Set<Int>)
 }
 

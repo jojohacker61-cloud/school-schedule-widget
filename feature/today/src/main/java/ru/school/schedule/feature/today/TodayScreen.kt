@@ -210,6 +210,10 @@ private fun HeroCard(
     val isIdle = day.phase == DayPhase.FINISHED ||
         day.phase == DayPhase.WEEKEND ||
         day.phase == DayPhase.NO_DATA
+    val showSlot = slot != null && when (day.phase) {
+        DayPhase.LESSON, DayPhase.BREAK, DayPhase.BEFORE_FIRST -> true
+        DayPhase.FINISHED, DayPhase.WEEKEND, DayPhase.NO_DATA -> false
+    }
 
     Card(
         colors = CardDefaults.cardColors(
@@ -238,7 +242,7 @@ private fun HeroCard(
                     },
                 )
                 Spacer(Modifier.weight(1f))
-                if (slot != null && day.phase != DayPhase.NO_DATA) {
+                if (showSlot && slot != null) {
                     Text(
                         text = "${TimeText.clockShort(slot.startMinute)}–${TimeText.clockShort(slot.endMinute)}",
                         style = MaterialTheme.typography.labelLarge,
@@ -251,7 +255,7 @@ private fun HeroCard(
                 }
             }
             Spacer(Modifier.height(16.dp))
-            if (slot != null && day.phase != DayPhase.NO_DATA) {
+            if (showSlot && slot != null) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     SubjectAvatar(icon = slot.icon, accent = accent, size = 54)
                     Spacer(Modifier.width(14.dp))

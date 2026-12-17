@@ -1,5 +1,6 @@
 package ru.school.schedule.widget.preview
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,7 +21,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -34,6 +39,7 @@ import ru.school.schedule.domain.widget.WidgetProfile
 import ru.school.schedule.domain.widget.WidgetShape
 import ru.school.schedule.domain.widget.WidgetState
 import ru.school.schedule.domain.widget.WidgetUiModel
+import kotlin.math.roundToInt
 
 /**
  * Compose preview of the widget. Used by the per-instance config activity and by
@@ -156,18 +162,12 @@ fun WidgetPreviewCard(
                     }
                     if (profile.content.showProgress && model.state == WidgetState.LESSON) {
                         Spacer(Modifier.height(8.dp))
-                        if (profile.progress.style == ProgressStyle.BAR ||
-                            profile.progress.style == ProgressStyle.RING
-                        ) {
-                            LinearProgressIndicator(
-                                progress = { model.progress.coerceIn(0f, 1f) },
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .height(4.dp),
-                                color = Color(accent),
-                                trackColor = muted.copy(alpha = 0.25f),
-                            )
-                        }
+                        WidgetProgressPreview(
+                            progress = model.progress.coerceIn(0f, 1f),
+                            profile = profile,
+                            accent = accent,
+                            muted = muted,
+                        )
                     }
                     if (model.hasNext) {
                         Spacer(Modifier.height(8.dp))
@@ -188,7 +188,14 @@ fun WidgetPreviewCard(
                             )
                         }
                     }
-                    val rowsCount = ((height.value - 120f) / 30f).toInt().coerceIn(0, 4)
+                    // Reserve room for the header, lesson row, progress block and
+                    // the "next" line before deciding how many list rows fit.
+                    val ringShown = profile.content.showProgress &&
+                        profile.progress.style == ProgressStyle.RING
+                    val baseHeight = if (ringShown) 172f else 144f
+                    val rowsCount = ((height.value - baseHeight) / 17f)
+                        .toInt()
+                        .coerceIn(0, 4)
                     if (profile.content.showLessonList && rowsCount > 0) {
                         Spacer(Modifier.height(6.dp))
                         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -248,6 +255,97 @@ fun WidgetPreviewCard(
                             )
                         }
                     }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun WidgetProgressPreview(
+    progress: Float,
+    profile: WidgetProfile,
+    accent: Int,
+    muted: Color,
+) {
+    val thickness = profile.progress.thicknessDp.coerceIn(2f, 16f)
+    val accentColor = Color(accent)
+    val trackColor = muted.copy(alpha = 0.3f)
+    when (profile.progress.style) {
+        ProgressStyle.NONE -> Unit
+        ProgressStyle.BAR -> {
+            LinearProgressIndicator(
+                progress = { progress },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(thickness.dp),
+                color = accentColor,
+                trackColor = trackColor,
+            )
+        }
+
+        ProgressStyle.SEGMENTS -> {
+            val filled = (progress * 10f).toInt()
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(2.dp),
+            ) {
+                repeat(10) { index ->
+                    Box(
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(thickness.dp)
+                            .clip(RoundedCornerShape(2.dp))
+                            .background(if (index < filled) accentColor else trackColor),
+                    )
+                }
+            }
+        }
+
+        ProgressStyle.RING -> {
+            val ringSize = 26f
+            val ringWidth = thickness.coerceIn(2f, 6f).coerceAtMost(ringSize / 3f).dp
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Canvas(modifier = Modifier.size(ringSize.dp)) {
+                    val strokePx = ringWidth.toPx()
+                    val inset = strokePx / 2f
+                    val arcSize = Size(size.width - strokePx, size.height - strokePx)
+                    val style = Stroke(width = strokePx, cap = StrokeCap.Round)
+                    drawArc(
+                        color = trackColor,
+                        startAngle = 0f,
+                        sweepAngle = 360f,
+                        useCenter = false,
+                        topLeft = Offset(inset, inset),
+                        size = arcSize,
+                        style = style,
+                    )
+                    if (progress > 0f) {
+                        drawArc(
+                            color = accentColor,
+                            startAngle = -90f,
+                            sweepAngle = 360f * progress,
+                            useCenter = false,
+                            topLeft = Offset(inset, inset),
+                            size = arcSize,
+                            style = style,
+                        )
+                    }
+                }
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    text = "${(progress * 100f).roundToInt()}%",
+                    color = accentColor,
+                    fontSize = 11.sp,
+                    fontWeight = FontWeight.Bold,
+                )
+                if (profile.progress.showElapsed) {
+                    Spacer(Modifier.width(4.dp))
+                    Text(
+                        text = "прошло",
+                        color = muted,
+                        fontSize = 9.sp,
+                    )
                 }
             }
         }

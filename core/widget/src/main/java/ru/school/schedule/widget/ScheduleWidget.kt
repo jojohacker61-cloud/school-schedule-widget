@@ -2,6 +2,7 @@ package ru.school.schedule.widget
 
 import android.content.Context
 import android.content.res.Configuration
+import android.os.Build
 import androidx.glance.GlanceId
 import androidx.glance.appwidget.AppWidgetId
 import androidx.glance.appwidget.GlanceAppWidget
@@ -21,7 +22,17 @@ import java.time.ZonedDateTime
  */
 class ScheduleWidget : GlanceAppWidget() {
 
-    override val sizeMode: SizeMode = SizeMode.Responsive(WidgetSizes.ALL)
+    /**
+     * Android 12+ launchers report the exact widget size, so composing once for
+     * that size is enough. Older launchers need the responsive size table.
+     * Compose the widget seven times on every update (the old behaviour) made
+     * full refreshes slow enough to stall the UI on real devices.
+     */
+    override val sizeMode: SizeMode = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+        SizeMode.Exact
+    } else {
+        SizeMode.Responsive(WidgetSizes.ALL)
+    }
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val appWidgetId = (id as? AppWidgetId)?.appWidgetId ?: 0

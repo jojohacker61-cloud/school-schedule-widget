@@ -12,11 +12,15 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import ru.school.schedule.domain.alarm.LessonNotificationScheduler
 import ru.school.schedule.domain.alarm.ScheduleAlarmScheduler
 import ru.school.schedule.domain.model.DayFilter
 import ru.school.schedule.widget.alarm.AlarmManagerSink
 import java.time.ZonedDateTime
+import java.util.concurrent.atomic.AtomicLong
 
 /**
  * Single place that rebuilds widget sessions and keeps the exact alarms in sync
@@ -33,6 +37,14 @@ object WidgetRefresh {
      * the instance.
      */
     private val refreshScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    /**
+     * Serializes full refreshes. Coalescing keeps a burst of edits (for example
+     * "apply to all widgets") from queueing several expensive Glance updates.
+     */
+    private val refreshMutex = Mutex()
+    private val requestSeq = AtomicLong(0L)
+    private val servedSeq = AtomicLong(0L)
 
     fun appWidgetIds(context: Context): IntArray {
         val manager = AppWidgetManager.getInstance(context)
@@ -69,45 +81,61 @@ object WidgetRefresh {
             // The host never reported the id in time. Refresh everything that
             // exists; the launcher's own APPWIDGET_UPDATE will render the rest.
             Log.w(TAG, "widget $appWidgetId not registered in time, refreshing all")
-            runCatching { ScheduleWidget().updateAll(appContext) }
+            runCatching { refreshAll(appContext) }
                 .onFailure { Log.e(TAG, "fallback updateAll failed", it) }
-            runCatching { reschedule(appContext) }
-                .onFailure { Log.e(TAG, "fallback reschedule failed", it) }
         }
     }
 
+    /**
+     * Rebuilds every widget and reschedules alarms. Safe to call from any
+     * dispatcher: Glance composition never runs on the caller's main thread and
+     * overlapping requests are folded into the next single pass.
+     */
     suspend fun refreshAll(context: Context) {
         val appContext = context.applicationContext
-        ScheduleWidget().updateAll(appContext)
-        reschedule(appContext)
+        val ticket = requestSeq.incrementAndGet()
+        while (true) {
+            refreshMutex.withLock {
+                if (servedSeq.get() >= ticket) return
+                val latestAtStart = requestSeq.get()
+                withContext(Dispatchers.Default) {
+                    ScheduleWidget().updateAll(appContext)
+                }
+                reschedule(appContext)
+                servedSeq.updateAndGet { maxOf(it, latestAtStart) }
+            }
+            if (servedSeq.get() >= ticket) return
+        }
     }
 
     suspend fun reschedule(context: Context) {
         val appContext = context.applicationContext
-        val sink = AlarmManagerSink(appContext)
-        val widgetScheduler = ScheduleAlarmScheduler(sink)
-        val notificationScheduler = LessonNotificationScheduler(sink)
+        withContext(Dispatchers.IO) {
+            val sink = AlarmManagerSink(appContext)
+            val widgetScheduler = ScheduleAlarmScheduler(sink)
+            val notificationScheduler = LessonNotificationScheduler(sink)
 
-        if (!hasWidgets(appContext)) {
-            widgetScheduler.cancelAll()
-            notificationScheduler.cancel()
-            return
+            if (!hasWidgets(appContext)) {
+                widgetScheduler.cancelAll()
+                notificationScheduler.cancel()
+                return@withContext
+            }
+
+            val graph = WidgetGraph.from(appContext)
+            val settings = graph.settings.observeSettings().first()
+            val now = ZonedDateTime.now()
+            val filter = DayFilter.APP
+            val boundaries = graph.schedule.lessonBoundaries(now.toLocalDate(), filter, now)
+            widgetScheduler.reschedule(now, boundaries, hasWidgets = true)
+
+            val day = graph.schedule.dayState(now.toLocalDate(), filter, now)
+            notificationScheduler.reschedule(
+                now = now,
+                today = day.lessons,
+                enabled = settings.notificationsEnabled,
+                minutesBefore = settings.notifyMinutesBefore,
+            )
         }
-
-        val graph = WidgetGraph.from(appContext)
-        val settings = graph.settings.observeSettings().first()
-        val now = ZonedDateTime.now()
-        val filter = DayFilter.APP
-        val boundaries = graph.schedule.lessonBoundaries(now.toLocalDate(), filter, now)
-        widgetScheduler.reschedule(now, boundaries, hasWidgets = true)
-
-        val day = graph.schedule.dayState(now.toLocalDate(), filter, now)
-        notificationScheduler.reschedule(
-            now = now,
-            today = day.lessons,
-            enabled = settings.notificationsEnabled,
-            minutesBefore = settings.notifyMinutesBefore,
-        )
     }
 
     private const val ATTEMPTS = 8

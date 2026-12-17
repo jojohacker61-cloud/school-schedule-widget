@@ -7,6 +7,7 @@ import androidx.navigation.compose.rememberNavController
 import ru.school.schedule.feature.schedule.BellsRoute
 import ru.school.schedule.feature.schedule.ScheduleRoute
 import ru.school.schedule.feature.schedule.SubjectsRoute
+import ru.school.schedule.feature.settings.AboutRoute
 import ru.school.schedule.feature.settings.AppearanceRoute
 import ru.school.schedule.feature.settings.BackupRoute
 import ru.school.schedule.feature.settings.GeneralSettingsRoute
@@ -26,6 +27,7 @@ private object Routes {
     const val GENERAL = "general"
     const val HYPEROS = "hyperos"
     const val BACKUP = "backup"
+    const val ABOUT = "about"
 }
 
 @Composable
@@ -61,6 +63,7 @@ fun SchoolScheduleNavHost() {
                 onOpenGeneral = { navController.navigate(Routes.GENERAL) },
                 onOpenHyperOs = { navController.navigate(Routes.HYPEROS) },
                 onOpenBackup = { navController.navigate(Routes.BACKUP) },
+                onOpenAbout = { navController.navigate(Routes.ABOUT) },
                 onBack = { navController.popBackStack() },
             )
         }
@@ -81,6 +84,12 @@ fun SchoolScheduleNavHost() {
         }
         composable(Routes.BACKUP) {
             BackupRoute(onBack = { navController.popBackStack() })
+        }
+        composable(Routes.ABOUT) {
+            AboutRoute(
+                appVersion = BuildConfig.VERSION_NAME,
+                onBack = { navController.popBackStack() },
+            )
         }
     }
 }

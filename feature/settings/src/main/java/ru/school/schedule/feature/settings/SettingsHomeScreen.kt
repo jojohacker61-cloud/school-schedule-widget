@@ -48,6 +48,7 @@ fun SettingsHomeScreen(
     onOpenGeneral: () -> Unit,
     onOpenHyperOs: () -> Unit,
     onOpenBackup: () -> Unit,
+    onOpenAbout: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -128,8 +129,7 @@ fun SettingsHomeScreen(
                     icon = "ℹ️",
                     title = "О приложении",
                     subtitle = "Школьное расписание · версия $appVersion",
-                    onClick = {},
-                    showChevron = false,
+                    onClick = onOpenAbout,
                 )
             }
         }

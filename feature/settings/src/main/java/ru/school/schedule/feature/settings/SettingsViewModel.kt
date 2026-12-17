@@ -6,6 +6,7 @@ import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -14,6 +15,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import ru.school.schedule.domain.model.AppSettings
 import ru.school.schedule.domain.model.BellSchedule
 import ru.school.schedule.domain.model.DayState
@@ -80,8 +82,8 @@ class SettingsViewModel @Inject constructor(
     fun applyWidgetThemeToAll(context: Context) {
         viewModelScope.launch {
             val settings = settingsRepository.observeSettings().first()
-            widgetProfileRepository.observeAll().first().forEach { profile ->
-                widgetProfileRepository.save(profile.copy(theme = settings.widgetTheme))
+            withContext(Dispatchers.IO) {
+                widgetProfileRepository.applyThemeToAll(settings.widgetTheme)
             }
             WidgetRefresh.refreshAll(context.applicationContext)
         }
