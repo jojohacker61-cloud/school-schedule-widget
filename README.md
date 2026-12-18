@@ -1,6 +1,6 @@
 # Школьное расписание
 
-**Статус: бета-версия `0.1.3-beta`.** Код собирается, покрыт unit-тестами и
+**Статус: бета-версия `0.1.4-beta`.** Код собирается, покрыт unit-тестами и
 проверен статическим анализом, но ещё не обкатан на реальных устройствах. Возможны
 падения, кривая вёрстка на нестандартных лончерах и потеря данных — не используйте
 как единственный источник расписания. Подробнее — в разделе
@@ -11,7 +11,7 @@
 экземпляра виджета, Room + DataStore, нативные `Chronometer` и точные будильники вместо
 фоновых таймеров.
 
-[![Скачать APK](https://img.shields.io/badge/APK-0.1.3--beta-3DDC84?logo=android&logoColor=white)](https://github.com/jojohacker61-cloud/school-schedule-widget/releases/tag/v0.1.3-beta)
+[![Скачать APK](https://img.shields.io/badge/APK-0.1.4--beta-3DDC84?logo=android&logoColor=white)](https://github.com/jojohacker61-cloud/school-schedule-widget/releases/tag/v0.1.4-beta)
 
 Страница проекта: <https://jojohacker61-cloud.github.io/school-schedule-widget/>
 
@@ -39,8 +39,8 @@
 
 ## Установка
 
-1. Скачайте `school-schedule-0.1.3-beta.apk` со страницы
-   [Releases](https://github.com/jojohacker61-cloud/school-schedule-widget/releases/tag/v0.1.3-beta).
+1. Скачайте `school-schedule-0.1.4-beta.apk` со страницы
+   [Releases](https://github.com/jojohacker61-cloud/school-schedule-widget/releases/tag/v0.1.4-beta).
 2. Разрешите установку из неизвестных источников для файлового менеджера или браузера.
 3. Откройте APK и установите. Android 8.0+ (API 26), ARM и x86 — APK универсальный.
 4. Запустите приложение, добавьте виджет: «Виджеты» → «Добавить виджет на экран»
@@ -105,7 +105,7 @@ GitHub автоматически добавляет к каждому тегу 
 Выпуск новой версии — одна команда:
 
 ```powershell
-.\tools\release.ps1 -Version 0.1.3-beta -NotesFile release-notes-0.1.3.md
+.\tools\release.ps1 -Version 0.1.4-beta -NotesFile release-notes-0.1.4.md
 ```
 
 Скрипт поднимет `versionCode`, обновит ссылки и `CHANGELOG.md`, прогонит тесты,

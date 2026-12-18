@@ -17,8 +17,8 @@ android {
         applicationId = "ru.school.schedule"
         minSdk = 26
         targetSdk = 37
-        versionCode = 4
-        versionName = "0.1.3-beta"
+        versionCode = 5
+        versionName = "0.1.4-beta"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
