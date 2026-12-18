@@ -21,7 +21,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
@@ -261,30 +260,22 @@ fun ThemeEditor(
                 style = MaterialTheme.typography.bodyLarge,
             )
             Slider(
-                state = remember(spec.fontScale) {
-                    SliderState(
-                        spec.fontScale,
-                        9,
-                        0.85f..1.35f,
-                    )
-                },
+                value = spec.fontScale,
                 onValueChange = { onChange(spec.copy(fontScale = it)) },
                 modifier = Modifier.fillMaxWidth(),
+                valueRange = 0.85f..1.35f,
+                steps = 9,
             )
             Text(
                 text = "Скругление углов: ${spec.cornerRadiusDp.toInt()} dp",
                 style = MaterialTheme.typography.bodyLarge,
             )
             Slider(
-                state = remember(spec.cornerRadiusDp) {
-                    SliderState(
-                        spec.cornerRadiusDp,
-                        23,
-                        0f..48f,
-                    )
-                },
+                value = spec.cornerRadiusDp,
                 onValueChange = { onChange(spec.copy(cornerRadiusDp = it)) },
                 modifier = Modifier.fillMaxWidth(),
+                valueRange = 0f..48f,
+                steps = 23,
             )
         }
 

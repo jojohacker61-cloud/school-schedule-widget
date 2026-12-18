@@ -2,6 +2,7 @@ package ru.school.schedule.widget.config
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,7 +28,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -56,7 +56,7 @@ import ru.school.schedule.domain.widget.WidgetProfile
 import ru.school.schedule.domain.widget.WidgetShape
 import ru.school.schedule.domain.widget.WidgetSizeMode
 import ru.school.schedule.widget.R
-import ru.school.schedule.widget.preview.WidgetPreviewCard
+import ru.school.schedule.widget.preview.WidgetPreviewPager
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -118,17 +118,16 @@ fun WidgetConfigScreen(
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            val previewModel = state.model
-            val previewColors = state.colors ?: WidgetTheme.colors(profile.theme, systemDark = false)
-            if (previewModel != null) {
-                WidgetPreviewCard(
-                    model = previewModel,
-                    profile = profile,
-                    colors = previewColors,
-                    height = 200.dp,
-                    timeFormat = state.settings.timeFormat,
-                )
+            val systemDark = isSystemInDarkTheme()
+            val previewColors = remember(profile.theme, systemDark) {
+                WidgetTheme.colors(profile.theme, systemDark = systemDark)
             }
+            WidgetPreviewPager(
+                profile = profile,
+                colors = previewColors,
+                height = 200.dp,
+                timeFormat = state.settings.timeFormat,
+            )
 
             SectionTitle(stringResource(R.string.widget_config_palette))
             Row(
@@ -214,16 +213,13 @@ fun WidgetConfigScreen(
                 style = MaterialTheme.typography.bodyMedium,
             )
             Slider(
-                state = remember {
-                    SliderState(
-                        profile.background.cornerRadiusDp,
-                        11,
-                        0f..48f,
-                    )
-                },
+                value = profile.background.cornerRadiusDp,
                 onValueChange = { value ->
                     onUpdate { it.copy(background = it.background.copy(cornerRadiusDp = value)) }
                 },
+                modifier = Modifier.fillMaxWidth(),
+                valueRange = 0f..48f,
+                steps = 11,
             )
 
             SectionTitle(stringResource(R.string.widget_config_size))
@@ -259,10 +255,13 @@ fun WidgetConfigScreen(
                 style = MaterialTheme.typography.bodyMedium,
             )
             Slider(
-                state = remember { SliderState(profile.progress.thicknessDp, 11, 2f..16f) },
+                value = profile.progress.thicknessDp,
                 onValueChange = { value ->
                     onUpdate { it.copy(progress = it.progress.copy(thicknessDp = value)) }
                 },
+                modifier = Modifier.fillMaxWidth(),
+                valueRange = 2f..16f,
+                steps = 11,
             )
             ToggleRow("Показывать прошедшее время", profile.progress.showElapsed) { elapsed ->
                 onUpdate { it.copy(progress = it.progress.copy(showElapsed = elapsed)) }
@@ -274,12 +273,13 @@ fun WidgetConfigScreen(
                 style = MaterialTheme.typography.bodyMedium,
             )
             Slider(
-                state = remember {
-                    SliderState(profile.text.scalePercent.toFloat(), 11, 80f..140f)
-                },
+                value = profile.text.scalePercent.toFloat(),
                 onValueChange = { value ->
                     onUpdate { it.copy(text = it.text.copy(scalePercent = value.toInt())) }
                 },
+                modifier = Modifier.fillMaxWidth(),
+                valueRange = 80f..140f,
+                steps = 11,
             )
             ChipRow(
                 options = listOf(
@@ -301,24 +301,28 @@ fun WidgetConfigScreen(
                 style = MaterialTheme.typography.bodyMedium,
             )
             Slider(
-                state = remember {
-                    SliderState(profile.background.alphaPercent.toFloat(), 9, 0f..100f)
-                },
+                value = profile.background.alphaPercent.toFloat(),
                 onValueChange = { value ->
                     onUpdate {
                         it.copy(background = it.background.copy(alphaPercent = value.toInt()))
                     }
                 },
+                modifier = Modifier.fillMaxWidth(),
+                valueRange = 0f..100f,
+                steps = 9,
             )
             Text(
                 text = "Внутренние отступы: ${profile.background.paddingDp.toInt()} dp",
                 style = MaterialTheme.typography.bodyMedium,
             )
             Slider(
-                state = remember { SliderState(profile.background.paddingDp, 11, 4f..28f) },
+                value = profile.background.paddingDp,
                 onValueChange = { value ->
                     onUpdate { it.copy(background = it.background.copy(paddingDp = value)) }
                 },
+                modifier = Modifier.fillMaxWidth(),
+                valueRange = 4f..28f,
+                steps = 11,
             )
 
             SectionTitle("Акцент виджета")

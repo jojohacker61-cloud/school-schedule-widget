@@ -169,7 +169,7 @@ fun WidgetPreviewCard(
                             muted = muted,
                         )
                     }
-                    if (model.hasNext) {
+                    if (profile.content.showNext && model.hasNext) {
                         Spacer(Modifier.height(8.dp))
                         Row {
                             Text(

@@ -1,6 +1,11 @@
 package ru.school.schedule
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.unit.IntOffset
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -30,10 +35,28 @@ private object Routes {
     const val ABOUT = "about"
 }
 
+private val navSlideSpec = tween<IntOffset>(
+    durationMillis = 280,
+    easing = FastOutSlowInEasing,
+)
+
 @Composable
 fun SchoolScheduleNavHost() {
     val navController = rememberNavController()
-    NavHost(navController = navController, startDestination = Routes.TODAY) {
+    NavHost(
+        navController = navController,
+        startDestination = Routes.TODAY,
+        enterTransition = { slideInHorizontally(animationSpec = navSlideSpec) { it } },
+        exitTransition = { slideOutHorizontally(animationSpec = navSlideSpec) { -it } },
+        popEnterTransition = { slideInHorizontally(animationSpec = navSlideSpec) { -it } },
+        popExitTransition = { slideOutHorizontally(animationSpec = navSlideSpec) { it } },
+        predictivePopEnterTransition = { _ ->
+            slideInHorizontally(animationSpec = navSlideSpec) { -it }
+        },
+        predictivePopExitTransition = { _ ->
+            slideOutHorizontally(animationSpec = navSlideSpec) { it }
+        },
+    ) {
         composable(Routes.TODAY) {
             TodayRoute(
                 onOpenSchedule = { navController.navigate(Routes.SCHEDULE) },

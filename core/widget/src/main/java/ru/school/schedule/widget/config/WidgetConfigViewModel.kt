@@ -13,20 +13,12 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import ru.school.schedule.designsystem.theme.WidgetColors
-import ru.school.schedule.designsystem.theme.WidgetTheme
 import ru.school.schedule.domain.model.AppSettings
-import ru.school.schedule.domain.model.DayFilter
-import ru.school.schedule.domain.widget.WidgetModelFactory
 import ru.school.schedule.domain.widget.WidgetProfile
-import ru.school.schedule.domain.widget.WidgetUiModel
 import ru.school.schedule.widget.WidgetDependencies
-import java.time.ZonedDateTime
 
 data class WidgetConfigUiState(
     val profile: WidgetProfile = WidgetProfile(),
-    val model: WidgetUiModel? = null,
-    val colors: WidgetColors? = null,
     val settings: AppSettings = AppSettings(),
     val loading: Boolean = true,
 )
@@ -34,7 +26,6 @@ data class WidgetConfigUiState(
 class WidgetConfigViewModel(
     private val appWidgetId: Int,
     private val dependencies: WidgetDependencies,
-    private val systemDark: Boolean,
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(WidgetConfigUiState())
@@ -54,49 +45,17 @@ class WidgetConfigViewModel(
         _state.value = WidgetConfigUiState(
             profile = profile,
             settings = settings,
-            loading = true,
+            loading = false,
         )
-        refreshPreview()
     }
 
     fun update(transform: (WidgetProfile) -> WidgetProfile) {
         if (!initialized) return
         _state.update { current -> current.copy(profile = transform(current.profile)) }
-        refreshPreview()
     }
 
     fun applyPreset(presetId: String) {
         update { it.withPreset(presetId) }
-    }
-
-    private fun refreshPreview() {
-        viewModelScope.launch {
-            val snapshot = _state.value
-            val profile = snapshot.profile
-            val now = ZonedDateTime.now()
-            val filter = DayFilter(
-                schoolClass = profile.schoolClass,
-                subgroup = profile.subgroup,
-                parityOverride = profile.parityOverride,
-                bellScheduleId = profile.scheduleId,
-            )
-            val day = dependencies.schedule.dayState(now.toLocalDate(), filter, now)
-            val model = WidgetModelFactory.build(
-                day = day,
-                profile = profile,
-                timeFormat = snapshot.settings.timeFormat,
-                className = profile.schoolClass ?: snapshot.settings.schoolClass,
-                nowMinute = now.hour * 60 + now.minute,
-            )
-            val colors = WidgetTheme.colors(
-                spec = profile.theme,
-                systemDark = systemDark,
-                nowMinute = now.hour * 60 + now.minute,
-            )
-            _state.update {
-                it.copy(model = model, colors = colors, loading = false)
-            }
-        }
     }
 
     suspend fun saveCurrent() {
@@ -115,10 +74,9 @@ class WidgetConfigViewModel(
         fun factory(
             appWidgetId: Int,
             dependencies: WidgetDependencies,
-            systemDark: Boolean,
         ): ViewModelProvider.Factory = viewModelFactory {
             initializer {
-                WidgetConfigViewModel(appWidgetId, dependencies, systemDark)
+                WidgetConfigViewModel(appWidgetId, dependencies)
             }
         }
     }

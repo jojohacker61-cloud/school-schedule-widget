@@ -1,5 +1,11 @@
 package ru.school.schedule.feature.schedule
 
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -11,7 +17,10 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -19,6 +28,8 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilterChip
@@ -33,29 +44,39 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import ru.school.schedule.designsystem.component.Dimens
 import ru.school.schedule.designsystem.component.EmptyState
 import ru.school.schedule.designsystem.component.LessonCard
 import ru.school.schedule.designsystem.component.SectionHeader
+import ru.school.schedule.designsystem.component.SubjectAvatar
 import ru.school.schedule.domain.model.Lesson
 import ru.school.schedule.domain.model.WeekParity
 
@@ -105,9 +126,149 @@ fun ScheduleScreen(
 
     val itemHeights = remember { mutableStateMapOf<String, Int>() }
     var draggingKey by remember { mutableStateOf<String?>(null) }
+    var dragSource by remember { mutableStateOf<DragSource?>(null) }
     var dragOffset by remember { mutableFloatStateOf(0f) }
+    var dragOriginIndex by remember { mutableIntStateOf(-1) }
+    var dragTargetIndex by remember { mutableIntStateOf(-1) }
+    var dragSettling by remember { mutableStateOf(false) }
+    var settleStarted by remember { mutableStateOf(false) }
+    val settleOffset = remember { Animatable(0f) }
+    val reorderScope = rememberCoroutineScope()
     val spacingPx = with(LocalDensity.current) { 10.dp.toPx() }
     val visibleLessons = rememberUpdatedState(state.visibleLessons)
+    val currentOnMoveLesson = rememberUpdatedState(onMoveLesson)
+    val dragSpring = remember {
+        spring<Float>(
+            dampingRatio = Spring.DampingRatioNoBouncy,
+            stiffness = Spring.StiffnessMediumLow,
+        )
+    }
+
+    fun clearDragState() {
+        draggingKey = null
+        dragSource = null
+        dragOffset = 0f
+        dragOriginIndex = -1
+        dragTargetIndex = -1
+        dragSettling = false
+        settleStarted = false
+    }
+
+    fun startDrag(key: String, source: DragSource) {
+        if (draggingKey != null) return
+        val lessons = visibleLessons.value
+        val originIndex = lessons.indexOfFirst { lessonKey(it) == key }
+        if (originIndex < 0) return
+        draggingKey = key
+        dragSource = source
+        dragOriginIndex = originIndex
+        dragTargetIndex = originIndex
+        dragOffset = 0f
+        dragSettling = false
+        settleStarted = false
+    }
+
+    fun dragBy(key: String, source: DragSource, deltaY: Float) {
+        if (draggingKey != key || dragSource != source || dragSettling) return
+        val lessons = visibleLessons.value
+        val currentIndex = lessons.indexOfFirst { lessonKey(it) == key }
+        if (currentIndex < 0) return
+        val minOffset = -distanceBetween(
+            lessons = lessons,
+            from = 0,
+            to = currentIndex,
+            heights = itemHeights,
+            spacing = spacingPx,
+        )
+        val maxOffset = distanceBetween(
+            lessons = lessons,
+            from = currentIndex + 1,
+            to = lessons.size,
+            heights = itemHeights,
+            spacing = spacingPx,
+        )
+        val nextOffset = (dragOffset + deltaY).coerceIn(minOffset, maxOffset)
+        dragOffset = nextOffset
+        val nextTarget = computeDragTargetIndex(
+            currentIndex = currentIndex,
+            offset = nextOffset,
+            lessons = lessons,
+            heights = itemHeights,
+            spacing = spacingPx,
+        )
+        if (nextTarget != dragTargetIndex) {
+            dragTargetIndex = nextTarget
+        }
+    }
+
+    fun endDrag(key: String, source: DragSource) {
+        if (draggingKey != key || dragSource != source || dragSettling) return
+        val lessons = visibleLessons.value
+        val originIndex = lessons.indexOfFirst { lessonKey(it) == key }
+        if (originIndex < 0) {
+            clearDragState()
+            return
+        }
+        val targetIndex = dragTargetIndex.coerceIn(0, lessons.lastIndex)
+        val moving = lessons[originIndex].lesson
+        val targetOffset = if (targetIndex == originIndex) {
+            0f
+        } else {
+            targetOffsetFor(
+                originIndex = originIndex,
+                targetIndex = targetIndex,
+                lessons = lessons,
+                heights = itemHeights,
+                spacing = spacingPx,
+            )
+        }
+        val delta = if (targetIndex != originIndex) {
+            lessons[targetIndex].lesson.lessonNumber - moving.lessonNumber
+        } else {
+            0
+        }
+        dragSettling = true
+        reorderScope.launch {
+            settleOffset.snapTo(dragOffset)
+            settleStarted = true
+            settleOffset.animateTo(
+                targetValue = targetOffset,
+                animationSpec = dragSpring,
+            )
+            if (draggingKey == key) {
+                if (delta != 0) {
+                    currentOnMoveLesson.value(moving, delta)
+                } else {
+                    clearDragState()
+                }
+            }
+        }
+    }
+
+    fun cancelDrag(key: String, source: DragSource) {
+        if (draggingKey == key && dragSource == source) {
+            clearDragState()
+        }
+    }
+
+    val dragSettled = dragSettling && draggingKey != null &&
+        state.visibleLessons.indexOfFirst { lessonKey(it) == draggingKey } == dragTargetIndex
+    val effectiveDraggingKey = if (dragSettled) null else draggingKey
+    val effectiveDragTargetIndex = if (dragSettled) -1 else dragTargetIndex
+
+    LaunchedEffect(dragSettled, dragSettling, draggingKey) {
+        if (dragSettled) {
+            clearDragState()
+        } else if (dragSettling && draggingKey != null) {
+            delay(1_200)
+            if (dragSettling) {
+                clearDragState()
+            }
+        }
+    }
+
+    val draggedStepPx = ((itemHeights[effectiveDraggingKey] ?: 0) + spacingPx)
+        .takeIf { effectiveDraggingKey != null && dragTargetIndex != dragOriginIndex } ?: 0f
 
     Scaffold(
         modifier = modifier,
@@ -221,61 +382,62 @@ fun ScheduleScreen(
                         onAction = onOpenSubjects,
                     )
                     Text(
-                        text = "Удерживайте урок, чтобы изменить порядок",
+                        text = "Удерживайте урок или потяните за ручку справа, чтобы изменить порядок",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    state.visibleLessons.forEach { item ->
-                        val key = "${item.lesson.id}-${item.lesson.subgroup}"
+                    state.visibleLessons.forEachIndexed { index, item ->
+                        val key = lessonKey(item)
                         key(key) {
-                            val dragging = draggingKey == key
+                            val isDragged = effectiveDraggingKey == key
+                            val shiftTarget = when {
+                                dragSettled || effectiveDraggingKey == null -> 0f
+                                effectiveDragTargetIndex > dragOriginIndex &&
+                                    index in (dragOriginIndex + 1)..effectiveDragTargetIndex ->
+                                    -draggedStepPx
+                                effectiveDragTargetIndex < dragOriginIndex &&
+                                    index in effectiveDragTargetIndex until dragOriginIndex ->
+                                    draggedStepPx
+                                else -> 0f
+                            }
+                            val shiftAnimation = if (effectiveDraggingKey != null) {
+                                animateFloatAsState(
+                                    targetValue = shiftTarget,
+                                    animationSpec = dragSpring,
+                                    label = "lessonShift-$key",
+                                )
+                            } else {
+                                null
+                            }
                             Box(
                                 modifier = Modifier
-                                    .zIndex(if (dragging) 1f else 0f)
+                                    .zIndex(if (isDragged) 1f else 0f)
                                     .graphicsLayer {
-                                        translationY = if (dragging) dragOffset else 0f
+                                        translationY = when {
+                                            dragSettled -> 0f
+                                            isDragged -> if (dragSettling && settleStarted) {
+                                                settleOffset.value
+                                            } else {
+                                                dragOffset
+                                            }
+                                            else -> shiftAnimation?.value ?: 0f
+                                        }
                                     }
                                     .onGloballyPositioned { itemHeights[key] = it.size.height }
                                     .pointerInput(key) {
                                         detectDragGesturesAfterLongPress(
                                             onDragStart = {
-                                                draggingKey = key
-                                                dragOffset = 0f
+                                                startDrag(key, DragSource.Card)
                                             },
                                             onDrag = { change, dragAmount ->
                                                 change.consume()
-                                                dragOffset += dragAmount.y
-                                                val step = (itemHeights[key] ?: 0) + spacingPx
-                                                if (step <= 0f) {
-                                                    return@detectDragGesturesAfterLongPress
-                                                }
-                                                val currentIndex = visibleLessons.value
-                                                    .indexOfFirst {
-                                                        "${it.lesson.id}-${it.lesson.subgroup}" ==
-                                                            key
-                                                    }
-                                                if (currentIndex < 0) {
-                                                    return@detectDragGesturesAfterLongPress
-                                                }
-                                                if (dragOffset > step / 2 &&
-                                                    currentIndex < visibleLessons.value.lastIndex
-                                                ) {
-                                                    onMoveLesson(item.lesson, 1)
-                                                    dragOffset -= step
-                                                } else if (
-                                                    dragOffset < -step / 2 && currentIndex > 0
-                                                ) {
-                                                    onMoveLesson(item.lesson, -1)
-                                                    dragOffset += step
-                                                }
+                                                dragBy(key, DragSource.Card, dragAmount.y)
                                             },
                                             onDragEnd = {
-                                                draggingKey = null
-                                                dragOffset = 0f
+                                                endDrag(key, DragSource.Card)
                                             },
                                             onDragCancel = {
-                                                draggingKey = null
-                                                dragOffset = 0f
+                                                cancelDrag(key, DragSource.Card)
                                             },
                                         )
                                     },
@@ -283,6 +445,18 @@ fun ScheduleScreen(
                                 LessonRowItem(
                                     item = item,
                                     onClick = { editorLesson = item.lesson },
+                                    onHandleDragStart = {
+                                        startDrag(key, DragSource.Handle)
+                                    },
+                                    onHandleDrag = { deltaY ->
+                                        dragBy(key, DragSource.Handle, deltaY)
+                                    },
+                                    onHandleDragEnd = {
+                                        endDrag(key, DragSource.Handle)
+                                    },
+                                    onHandleDragCancel = {
+                                        cancelDrag(key, DragSource.Handle)
+                                    },
                                 )
                             }
                         }
@@ -378,10 +552,90 @@ private fun ParitySelector(
     }
 }
 
+private fun lessonKey(item: LessonUi): String = "${item.lesson.id}-${item.lesson.subgroup}"
+
+private fun distanceBetween(
+    lessons: List<LessonUi>,
+    from: Int,
+    to: Int,
+    heights: Map<String, Int>,
+    spacing: Float,
+): Float {
+    if (from >= to) return 0f
+    var total = 0f
+    for (index in from until to) {
+        total += (heights[lessonKey(lessons[index])] ?: 0) + spacing
+    }
+    return total
+}
+
+private fun computeDragTargetIndex(
+    currentIndex: Int,
+    offset: Float,
+    lessons: List<LessonUi>,
+    heights: Map<String, Int>,
+    spacing: Float,
+): Int {
+    var index = currentIndex
+    var remaining = offset
+    if (remaining > 0f) {
+        while (index < lessons.lastIndex) {
+            val step = (heights[lessonKey(lessons[index + 1])] ?: 0) + spacing
+            if (step > 0f && remaining >= step / 2f) {
+                remaining -= step
+                index++
+            } else {
+                break
+            }
+        }
+    } else if (remaining < 0f) {
+        while (index > 0) {
+            val step = (heights[lessonKey(lessons[index - 1])] ?: 0) + spacing
+            if (step > 0f && remaining <= -step / 2f) {
+                remaining += step
+                index--
+            } else {
+                break
+            }
+        }
+    }
+    return index
+}
+
+private fun targetOffsetFor(
+    originIndex: Int,
+    targetIndex: Int,
+    lessons: List<LessonUi>,
+    heights: Map<String, Int>,
+    spacing: Float,
+): Float = when {
+    targetIndex > originIndex -> distanceBetween(
+        lessons = lessons,
+        from = originIndex + 1,
+        to = targetIndex + 1,
+        heights = heights,
+        spacing = spacing,
+    )
+    targetIndex < originIndex -> -distanceBetween(
+        lessons = lessons,
+        from = targetIndex,
+        to = originIndex,
+        heights = heights,
+        spacing = spacing,
+    )
+    else -> 0f
+}
+
+private enum class DragSource { Card, Handle }
+
 @Composable
 private fun LessonRowItem(
     item: LessonUi,
     onClick: () -> Unit,
+    onHandleDragStart: () -> Unit,
+    onHandleDrag: (Float) -> Unit,
+    onHandleDragEnd: () -> Unit,
+    onHandleDragCancel: () -> Unit,
 ) {
     val subtitle = buildString {
         if (item.hasTimes) {
@@ -408,8 +662,8 @@ private fun LessonRowItem(
         highlighted = false,
         cancelled = item.lesson.isCancelled,
         onClick = onClick,
-        trailing = {
-            Column(horizontalAlignment = Alignment.End) {
+        leading = {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Surface(
                     shape = MaterialTheme.shapes.small,
                     color = MaterialTheme.colorScheme.surfaceContainerHighest,
@@ -418,20 +672,79 @@ private fun LessonRowItem(
                         text = item.lesson.lessonNumber.toString(),
                         style = MaterialTheme.typography.labelLarge,
                         fontWeight = FontWeight.Bold,
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp),
+                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp),
                     )
                 }
                 parityBadge(item.lesson.weekParity)?.let { badge ->
-                    Spacer(Modifier.height(3.dp))
+                    Spacer(Modifier.height(2.dp))
                     Text(
                         text = badge,
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
                     )
                 }
             }
         },
+        trailing = {
+            LessonDragHandle(
+                description = "Перетащить урок ${item.lesson.lessonNumber}",
+                onDragStart = onHandleDragStart,
+                onDrag = onHandleDrag,
+                onDragEnd = onHandleDragEnd,
+                onDragCancel = onHandleDragCancel,
+            )
+        },
     )
+}
+
+@Composable
+private fun LessonDragHandle(
+    description: String,
+    onDragStart: () -> Unit,
+    onDrag: (Float) -> Unit,
+    onDragEnd: () -> Unit,
+    onDragCancel: () -> Unit,
+) {
+    val currentOnDragStart by rememberUpdatedState(onDragStart)
+    val currentOnDrag by rememberUpdatedState(onDrag)
+    val currentOnDragEnd by rememberUpdatedState(onDragEnd)
+    val currentOnDragCancel by rememberUpdatedState(onDragCancel)
+    val barColor = MaterialTheme.colorScheme.onSurfaceVariant
+    Box(
+        modifier = Modifier
+            .size(Dimens.minTouch)
+            .clip(RoundedCornerShape(12.dp))
+            .semantics { contentDescription = description }
+            .pointerInput(Unit) {
+                detectDragGestures(
+                    onDragStart = { currentOnDragStart() },
+                    onDrag = { change, dragAmount ->
+                        val deltaY = dragAmount.y
+                        change.consume()
+                        currentOnDrag(deltaY)
+                    },
+                    onDragEnd = { currentOnDragEnd() },
+                    onDragCancel = { currentOnDragCancel() },
+                )
+            },
+        contentAlignment = Alignment.Center,
+    ) {
+        Column(
+            verticalArrangement = Arrangement.spacedBy(3.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            repeat(3) {
+                Box(
+                    modifier = Modifier
+                        .width(18.dp)
+                        .height(2.dp)
+                        .clip(RoundedCornerShape(1.dp))
+                        .background(barColor),
+                )
+            }
+        }
+    }
 }
 
 @Composable

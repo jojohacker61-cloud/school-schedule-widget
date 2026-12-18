@@ -9,6 +9,7 @@ import ru.school.schedule.data.datastore.WidgetProfileStore
 import ru.school.schedule.data.db.BellScheduleEntity
 import ru.school.schedule.data.db.BellTimeEntity
 import ru.school.schedule.data.db.LessonEntity
+import ru.school.schedule.data.db.reorderLessons
 import ru.school.schedule.data.repository.BackupPayload
 import ru.school.schedule.data.repository.BackupRepositoryImpl
 import ru.school.schedule.data.seed.SeedData
@@ -243,4 +244,72 @@ class DataLayerTest {
         )
         assertNotNull(entity.toDomain())
     }
+
+    @Test
+    fun `moving lesson down shifts intermediate lessons up`() {
+        val lessons = listOf(
+            previewLesson(1, 1),
+            previewLesson(2, 2),
+            previewLesson(3, 3),
+            previewLesson(4, 4),
+        )
+        val updated = applyReorder(lessons, movingId = 1, targetNumber = 4)
+        assertEquals(mapOf(1L to 4, 2L to 1, 3L to 2, 4L to 3), updated)
+    }
+
+    @Test
+    fun `moving lesson up shifts intermediate lessons down`() {
+        val lessons = listOf(
+            previewLesson(1, 1),
+            previewLesson(2, 2),
+            previewLesson(3, 3),
+            previewLesson(4, 4),
+        )
+        val updated = applyReorder(lessons, movingId = 4, targetNumber = 2)
+        assertEquals(mapOf(1L to 1, 2L to 3, 3L to 4, 4L to 2), updated)
+    }
+
+    @Test
+    fun `moving lesson keeps subgroups of one slot together`() {
+        val lessons = listOf(
+            previewLesson(1, 1).copy(subgroup = 1),
+            previewLesson(2, 1).copy(subgroup = 2),
+            previewLesson(3, 2),
+        )
+        val updated = applyReorder(lessons, movingId = 1, targetNumber = 2)
+        assertEquals(mapOf(1L to 2, 2L to 2, 3L to 1), updated)
+    }
+
+    @Test
+    fun `moving lesson to same slot or unknown id changes nothing`() {
+        val lessons = listOf(previewLesson(1, 1), previewLesson(2, 2))
+        assertTrue(reorderLessons(lessons, movingId = 1, targetNumber = 1).isEmpty())
+        assertTrue(reorderLessons(lessons, movingId = 99, targetNumber = 2).isEmpty())
+    }
+
+    private fun applyReorder(
+        lessons: List<LessonEntity>,
+        movingId: Long,
+        targetNumber: Int,
+    ): Map<Long, Int> {
+        val updates = reorderLessons(lessons, movingId, targetNumber)
+            .associateBy { it.id }
+        return lessons.associate { lesson ->
+            lesson.id to (updates[lesson.id]?.lessonNumber ?: lesson.lessonNumber)
+        }
+    }
+
+    private fun previewLesson(id: Long, lessonNumber: Int) = LessonEntity(
+        id = id,
+        dayOfWeek = 1,
+        lessonNumber = lessonNumber,
+        subjectId = 1,
+        room = "",
+        subgroup = null,
+        weekParity = WeekParity.ALL,
+        note = "",
+        isCancelled = false,
+        bellScheduleId = null,
+        schoolClass = "",
+    )
 }

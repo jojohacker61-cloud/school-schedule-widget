@@ -187,6 +187,7 @@ fun LessonCard(
     icon: String,
     accent: Color,
     modifier: Modifier = Modifier,
+    leading: @Composable (() -> Unit)? = null,
     trailing: @Composable (() -> Unit)? = null,
     highlighted: Boolean = false,
     cancelled: Boolean = false,
@@ -213,6 +214,10 @@ fun LessonCard(
             modifier = Modifier.padding(Dimens.cardPadding),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            if (leading != null) {
+                leading()
+                Spacer(Modifier.width(8.dp))
+            }
             SubjectAvatar(icon = icon, accent = accent)
             Spacer(Modifier.width(12.dp))
             Column(modifier = Modifier.weight(1f)) {

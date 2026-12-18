@@ -1,7 +1,6 @@
 package ru.school.schedule.widget.config
 
 import android.appwidget.AppWidgetManager
-import android.content.res.Configuration
 import android.os.Bundle
 import android.util.Log
 import android.widget.Toast
@@ -46,17 +45,17 @@ class WidgetConfigActivity : ComponentActivity() {
         enableEdgeToEdge()
 
         val dependencies = WidgetGraph.from(this)
-        val systemDark = (resources.configuration.uiMode and
-            Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
 
         setContent {
             val configViewModel: WidgetConfigViewModel = viewModel(
-                factory = WidgetConfigViewModel.factory(appWidgetId, dependencies, systemDark),
+                factory = WidgetConfigViewModel.factory(appWidgetId, dependencies),
             )
             viewModelInstance = configViewModel
             val state by configViewModel.state.collectAsStateWithLifecycle()
 
-            SchoolScheduleTheme(themeSpec = state.profile.theme) {
+            // The config screen keeps the app theme; palette changes affect only
+            // the widget preview.
+            SchoolScheduleTheme(themeSpec = state.settings.theme) {
                 Surface(
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background,

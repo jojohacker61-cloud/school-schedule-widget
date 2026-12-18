@@ -7,10 +7,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
@@ -18,10 +16,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import ru.school.schedule.domain.model.AppSettings
 import ru.school.schedule.domain.model.BellSchedule
-import ru.school.schedule.domain.model.DayState
 import ru.school.schedule.domain.repository.BackupRepository
 import ru.school.schedule.domain.repository.CatalogRepository
-import ru.school.schedule.domain.repository.ScheduleRepository
 import ru.school.schedule.domain.repository.SettingsRepository
 import ru.school.schedule.domain.repository.WidgetProfileRepository
 import ru.school.schedule.domain.widget.WidgetProfile
@@ -40,7 +36,6 @@ class SettingsViewModel @Inject constructor(
     private val settingsRepository: SettingsRepository,
     private val catalogRepository: CatalogRepository,
     private val widgetProfileRepository: WidgetProfileRepository,
-    private val scheduleRepository: ScheduleRepository,
     private val backupRepository: BackupRepository,
 ) : ViewModel() {
 
@@ -55,15 +50,6 @@ class SettingsViewModel @Inject constructor(
         started = SharingStarted.WhileSubscribed(5_000),
         initialValue = SettingsUiState(),
     )
-
-    private val _previewDay = MutableStateFlow<DayState?>(null)
-    val previewDay: StateFlow<DayState?> = _previewDay.asStateFlow()
-
-    init {
-        viewModelScope.launch {
-            _previewDay.value = scheduleRepository.dayState()
-        }
-    }
 
     fun update(transform: (AppSettings) -> AppSettings) {
         viewModelScope.launch { settingsRepository.update(transform) }

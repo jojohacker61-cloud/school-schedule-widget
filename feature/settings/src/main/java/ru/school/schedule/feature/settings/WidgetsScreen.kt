@@ -6,7 +6,6 @@ import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -34,6 +33,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -46,13 +46,10 @@ import ru.school.schedule.designsystem.component.EmptyState
 import ru.school.schedule.designsystem.component.SectionHeader
 import ru.school.schedule.designsystem.theme.WidgetTheme
 import ru.school.schedule.domain.model.AppSettings
-import ru.school.schedule.domain.model.DayState
-import ru.school.schedule.domain.widget.WidgetModelFactory
 import ru.school.schedule.domain.widget.WidgetProfile
 import ru.school.schedule.widget.ScheduleWidgetReceiver
 import ru.school.schedule.widget.config.WidgetConfigActivity
-import ru.school.schedule.widget.preview.WidgetPreviewCard
-import java.time.ZonedDateTime
+import ru.school.schedule.widget.preview.WidgetPreviewPager
 
 @Composable
 fun WidgetsRoute(
@@ -61,7 +58,6 @@ fun WidgetsRoute(
 ) {
     val context = LocalContext.current
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val previewDay by viewModel.previewDay.collectAsStateWithLifecycle()
 
     val appWidgetIds = AppWidgetManager.getInstance(context)
         .getAppWidgetIds(ComponentName(context, ScheduleWidgetReceiver::class.java))
@@ -74,7 +70,6 @@ fun WidgetsRoute(
     WidgetsScreen(
         settings = state.settings,
         widgets = state.widgets.filter { it.appWidgetId in appWidgetIds },
-        previewDay = previewDay,
         widgetCount = appWidgetIds.size,
         onBack = onBack,
         onRequestPin = { viewModel.requestPinWidget(context) },
@@ -96,7 +91,6 @@ fun WidgetsRoute(
 fun WidgetsScreen(
     settings: AppSettings,
     widgets: List<WidgetProfile>,
-    previewDay: DayState?,
     widgetCount: Int,
     onBack: () -> Unit,
     onRequestPin: () -> Unit,
@@ -148,7 +142,6 @@ fun WidgetsScreen(
                 items(widgets, key = { it.appWidgetId }) { profile ->
                     WidgetProfileCard(
                         profile = profile,
-                        previewDay = previewDay,
                         settings = settings,
                         onConfigure = { onConfigure(profile.appWidgetId) },
                     )
@@ -187,26 +180,16 @@ fun WidgetsScreen(
 @Composable
 private fun WidgetProfileCard(
     profile: WidgetProfile,
-    previewDay: DayState?,
     settings: AppSettings,
     onConfigure: () -> Unit,
 ) {
     val systemDark = isSystemInDarkTheme()
-    val now = ZonedDateTime.now()
-    val model = previewDay?.let { day ->
-        WidgetModelFactory.build(
-            day = day,
-            profile = profile,
-            timeFormat = settings.timeFormat,
-            className = profile.schoolClass ?: settings.schoolClass,
-            nowMinute = now.hour * 60 + now.minute,
+    val colors = remember(profile.theme, systemDark) {
+        WidgetTheme.colors(
+            spec = profile.theme,
+            systemDark = systemDark,
         )
     }
-    val colors = WidgetTheme.colors(
-        spec = profile.theme,
-        systemDark = systemDark,
-        nowMinute = now.hour * 60 + now.minute,
-    )
 
     Column {
         Row(
@@ -228,28 +211,12 @@ private fun WidgetProfileCard(
             TextButton(onClick = onConfigure) { Text("Настроить") }
         }
         Spacer(Modifier.height(6.dp))
-        if (model != null) {
-            WidgetPreviewCard(
-                model = model,
-                profile = profile,
-                colors = colors,
-                height = 190.dp,
-                timeFormat = settings.timeFormat,
-            )
-        } else {
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(170.dp),
-                contentAlignment = Alignment.Center,
-            ) {
-                Text(
-                    text = "Предпросмотр появится после загрузки расписания",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
+        WidgetPreviewPager(
+            profile = profile,
+            colors = colors,
+            height = 190.dp,
+            timeFormat = settings.timeFormat,
+        )
     }
 }
 

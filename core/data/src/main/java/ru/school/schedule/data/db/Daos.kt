@@ -55,8 +55,17 @@ interface LessonDao {
     @Update
     suspend fun update(entity: LessonEntity)
 
-    @Query("UPDATE lessons SET dayOfWeek = :day, lessonNumber = :number WHERE id = :id")
-    suspend fun move(id: Long, day: Int, number: Int)
+    @Update
+    suspend fun updateAll(entities: List<LessonEntity>)
+
+    @Transaction
+    suspend fun move(id: Long, day: Int, targetNumber: Int) {
+        val lessons = getForDay(day)
+        val updates = reorderLessons(lessons, id, targetNumber)
+        if (updates.isNotEmpty()) {
+            updateAll(updates)
+        }
+    }
 
     @Query("DELETE FROM lessons WHERE id = :id")
     suspend fun delete(id: Long)
@@ -77,6 +86,37 @@ interface LessonDao {
     suspend fun replaceDay(day: Int, entities: List<LessonEntity>) {
         deleteForDay(day)
         insertAll(entities)
+    }
+}
+
+internal fun reorderLessons(
+    lessons: List<LessonEntity>,
+    movingId: Long,
+    targetNumber: Int,
+): List<LessonEntity> {
+    val moving = lessons.firstOrNull { it.id == movingId } ?: return emptyList()
+    val sourceNumber = moving.lessonNumber
+    if (sourceNumber == targetNumber) return emptyList()
+    return if (targetNumber > sourceNumber) {
+        lessons.mapNotNull { lesson ->
+            when {
+                lesson.lessonNumber == sourceNumber ->
+                    lesson.copy(lessonNumber = targetNumber)
+                lesson.lessonNumber in (sourceNumber + 1)..targetNumber ->
+                    lesson.copy(lessonNumber = lesson.lessonNumber - 1)
+                else -> null
+            }
+        }
+    } else {
+        lessons.mapNotNull { lesson ->
+            when {
+                lesson.lessonNumber == sourceNumber ->
+                    lesson.copy(lessonNumber = targetNumber)
+                lesson.lessonNumber in targetNumber until sourceNumber ->
+                    lesson.copy(lessonNumber = lesson.lessonNumber + 1)
+                else -> null
+            }
+        }
     }
 }
 
