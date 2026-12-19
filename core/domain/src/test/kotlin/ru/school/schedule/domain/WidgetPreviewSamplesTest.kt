@@ -27,11 +27,15 @@ class WidgetPreviewSamplesTest {
         assertEquals("17", lesson.countdownValue)
         assertTrue(lesson.progress in 0f..1f)
         assertTrue(lesson.rows.isNotEmpty())
+        assertEquals(3, lesson.activeRowNumber)
+        assertTrue(lesson.visibleRows(2).any { it.number == 3 })
+        assertEquals(listOf(2, 3), lesson.visibleRows(2).map { it.number })
 
         val breakSample = samples[1].model
         assertEquals(WidgetState.BREAK, breakSample.state)
         assertEquals("Перемена", breakSample.subjectTitle)
         assertEquals("Алгебра (215)", breakSample.nextTitle)
+        assertEquals(3, breakSample.activeRowNumber)
 
         val free = samples[2].model
         assertEquals(WidgetState.WEEKEND, free.state)

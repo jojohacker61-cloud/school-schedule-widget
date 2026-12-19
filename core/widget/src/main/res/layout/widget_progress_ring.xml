@@ -7,10 +7,10 @@
 
     <ImageView
         android:id="@+id/widget_progress_ring"
-        android:layout_width="26dp"
-        android:layout_height="26dp"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
         android:importantForAccessibility="no"
-        android:scaleType="fitXY" />
+        android:scaleType="fitCenter" />
 
     <TextView
         android:id="@+id/widget_progress_ring_percent"
@@ -21,14 +21,4 @@
         android:textColor="@color/widget_countdown_default"
         android:textSize="11sp"
         android:textStyle="bold" />
-
-    <TextView
-        android:id="@+id/widget_progress_ring_elapsed"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="4dp"
-        android:includeFontPadding="false"
-        android:textColor="@color/widget_countdown_default"
-        android:textSize="9sp"
-        android:visibility="gone" />
 </LinearLayout>

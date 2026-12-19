@@ -14,16 +14,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -31,6 +27,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -38,7 +35,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ru.school.schedule.designsystem.component.Dimens
 import ru.school.schedule.designsystem.component.EmptyState
 import ru.school.schedule.designsystem.component.LabelPill
-import ru.school.schedule.designsystem.component.LessonCard
 import ru.school.schedule.designsystem.component.ProgressRing
 import ru.school.schedule.designsystem.component.SectionHeader
 import ru.school.schedule.designsystem.component.SubjectAvatar
@@ -54,9 +50,6 @@ import java.util.Locale
 @Composable
 fun TodayRoute(
     onOpenSchedule: () -> Unit,
-    onOpenSubjects: () -> Unit,
-    onOpenWidgets: () -> Unit,
-    onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: TodayViewModel = hiltViewModel(),
 ) {
@@ -64,9 +57,6 @@ fun TodayRoute(
     TodayScreen(
         state = state,
         onOpenSchedule = onOpenSchedule,
-        onOpenSubjects = onOpenSubjects,
-        onOpenWidgets = onOpenWidgets,
-        onOpenSettings = onOpenSettings,
         modifier = modifier,
     )
 }
@@ -75,9 +65,6 @@ fun TodayRoute(
 fun TodayScreen(
     state: TodayUiState,
     onOpenSchedule: () -> Unit,
-    onOpenSubjects: () -> Unit,
-    onOpenWidgets: () -> Unit,
-    onOpenSettings: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val day = state.day
@@ -96,7 +83,7 @@ fun TodayScreen(
             start = Dimens.screenPadding,
             end = Dimens.screenPadding,
             top = 12.dp,
-            bottom = 110.dp,
+            bottom = 24.dp,
         ),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
@@ -127,8 +114,8 @@ fun TodayScreen(
                     onAction = onOpenSchedule,
                 )
             }
-            items(day.lessons, key = { slot -> "${slot.lesson.id}-${slot.number}-${slot.lesson.subgroup}" }) { slot ->
-                LessonRow(slot = slot, timeFormat = state.settings.timeFormat)
+            item {
+                LessonsList(slots = day.lessons)
             }
         }
         if (day.phase == DayPhase.WEEKEND) {
@@ -138,26 +125,6 @@ fun TodayScreen(
                     title = "Сегодня уроков нет",
                     text = "Отдыхайте — расписание вернётся в следующий учебный день.",
                 )
-            }
-        }
-        item {
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                FilledTonalButton(onClick = onOpenSubjects, modifier = Modifier.weight(1f)) {
-                    Text("Предметы")
-                }
-                OutlinedButton(onClick = onOpenWidgets, modifier = Modifier.weight(1f)) {
-                    Text("Виджеты")
-                }
-            }
-        }
-        item {
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                Button(onClick = onOpenSchedule, modifier = Modifier.weight(1f)) {
-                    Text("Редактор расписания")
-                }
-                OutlinedButton(onClick = onOpenSettings) {
-                    Text("Настройки")
-                }
             }
         }
     }
@@ -354,54 +321,104 @@ private fun HeroCard(
 }
 
 @Composable
-private fun LessonRow(slot: LessonSlot, timeFormat: TimeFormat) {
-    LessonCard(
-        title = slot.fullTitle,
-        subtitle = buildString {
-            append(TimeText.clockShort(slot.startMinute))
-            append("–")
-            append(TimeText.clockShort(slot.endMinute))
-            if (slot.room.isNotBlank()) {
-                append(" · каб. ")
-                append(slot.room)
+private fun LessonsList(slots: List<LessonSlot>) {
+    Column {
+        slots.forEachIndexed { index, slot ->
+            LessonListRow(slot = slot)
+            if (index != slots.lastIndex) {
+                HorizontalDivider(
+                    modifier = Modifier.padding(start = 82.dp),
+                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f),
+                )
             }
-        },
-        icon = slot.icon,
-        accent = Color(slot.colorArgb),
-        highlighted = slot.isCurrent,
-        cancelled = slot.isCancelled,
-        trailing = {
-            Column(horizontalAlignment = Alignment.End) {
-                Surface(
-                    shape = CircleShape,
-                    color = if (slot.isCurrent) {
+        }
+    }
+}
+
+@Composable
+private fun LessonListRow(slot: LessonSlot) {
+    val isCurrent = slot.isCurrent
+    val teacher = slot.subject?.teacher
+    val details = buildList {
+        if (slot.room.isNotBlank()) add("каб. ${slot.room}")
+        if (!teacher.isNullOrBlank()) add(teacher)
+    }.joinToString(" · ")
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 4.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = slot.number.toString(),
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Bold,
+            color = if (isCurrent) {
+                MaterialTheme.colorScheme.primary
+            } else {
+                MaterialTheme.colorScheme.onSurfaceVariant
+            },
+            modifier = Modifier.width(22.dp),
+        )
+        Spacer(Modifier.width(8.dp))
+        SubjectAvatar(icon = slot.icon, accent = Color(slot.colorArgb), size = 40)
+        Spacer(Modifier.width(12.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = slot.fullTitle,
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        textDecoration = if (slot.isCancelled) {
+                            TextDecoration.LineThrough
+                        } else {
+                            TextDecoration.None
+                        },
+                    ),
+                    fontWeight = FontWeight.SemiBold,
+                    color = if (isCurrent) {
                         MaterialTheme.colorScheme.primary
                     } else {
-                        MaterialTheme.colorScheme.surfaceContainerHighest
+                        MaterialTheme.colorScheme.onSurface
                     },
-                ) {
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f, fill = false),
+                )
+                if (slot.isCurrent) {
+                    Spacer(Modifier.width(8.dp))
                     Text(
-                        text = slot.number.toString(),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = if (slot.isCurrent) {
-                            MaterialTheme.colorScheme.onPrimary
-                        } else {
-                            MaterialTheme.colorScheme.onSurfaceVariant
-                        },
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-                    )
-                }
-                if (slot.isNext) {
-                    Spacer(Modifier.height(2.dp))
-                    Text(
-                        text = "далее",
+                        text = "сейчас",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.primary,
                     )
+                } else if (slot.isNext) {
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        text = "далее",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.tertiary,
+                    )
                 }
             }
-        },
-    )
+            if (details.isNotBlank()) {
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = details,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+        Spacer(Modifier.width(10.dp))
+        Text(
+            text = "${TimeText.clockShort(slot.startMinute)}–${TimeText.clockShort(slot.endMinute)}",
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
 }
 
 @Composable

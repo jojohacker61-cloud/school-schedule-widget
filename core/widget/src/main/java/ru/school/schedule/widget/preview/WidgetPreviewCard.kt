@@ -36,6 +36,8 @@ import ru.school.schedule.domain.model.TimeFormat
 import ru.school.schedule.domain.widget.BackgroundStyle
 import ru.school.schedule.domain.widget.ProgressStyle
 import ru.school.schedule.domain.widget.WidgetProfile
+import ru.school.schedule.domain.widget.WidgetProgressDefaults
+import ru.school.schedule.domain.widget.WidgetRow
 import ru.school.schedule.domain.widget.WidgetShape
 import ru.school.schedule.domain.widget.WidgetState
 import ru.school.schedule.domain.widget.WidgetUiModel
@@ -43,7 +45,8 @@ import kotlin.math.roundToInt
 
 /**
  * Compose preview of the widget. Used by the per-instance config activity and by
- * the in-app widget gallery.
+ * the in-app widget gallery. Mirrors the Glance layout: subject and room on the
+ * left, the lesson list on the right.
  */
 @Composable
 fun WidgetPreviewCard(
@@ -78,185 +81,283 @@ fun WidgetPreviewCard(
             .background(Color(background))
             .padding(profile.background.paddingDp.dp),
     ) {
-        Column(modifier = Modifier.fillMaxSize()) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
+        when (model.state) {
+            WidgetState.LESSON,
+            WidgetState.BREAK,
+            WidgetState.BEFORE_FIRST,
+            -> ActivePreviewContent(
+                model = model,
+                profile = profile,
+                content = content,
+                muted = muted,
+                accent = accent,
+                accentColor = accentColor,
+                height = height,
+                timeFormat = timeFormat,
+            )
+
+            else -> IdlePreviewContent(
+                model = model,
+                content = content,
+                muted = muted,
+                accent = accent,
+                accentColor = accentColor,
+            )
+        }
+    }
+}
+
+@Composable
+private fun ActivePreviewContent(
+    model: WidgetUiModel,
+    profile: WidgetProfile,
+    content: Color,
+    muted: Color,
+    accent: Int,
+    accentColor: Color,
+    height: Dp,
+    timeFormat: TimeFormat,
+) {
+    val scale = profile.text.scalePercent / 100f
+    Row(modifier = Modifier.fillMaxSize()) {
+        Column(modifier = Modifier.weight(0.44f)) {
+            if (model.headerAccent.isNotBlank()) {
                 Text(
-                    text = model.headerTop,
+                    text = model.headerAccent,
+                    color = accentColor,
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 1,
+                )
+            }
+            Text(
+                text = model.subjectTitle,
+                color = content,
+                fontSize = (19f * scale).sp,
+                fontWeight = FontWeight.Bold,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (profile.content.showRooms && model.room.isNotBlank()) {
+                Text(
+                    text = "каб. ${model.room}",
                     color = muted,
                     fontSize = 11.sp,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f),
                 )
-                if (model.headerAccent.isNotBlank()) {
-                    Text(
-                        text = model.headerAccent,
-                        color = accentColor,
-                        fontSize = 9.sp,
-                        fontWeight = FontWeight.Bold,
-                        modifier = Modifier
-                            .clip(CircleShape)
-                            .background(Color(accent).copy(alpha = 0.16f))
-                            .padding(horizontal = 8.dp, vertical = 3.dp),
+            }
+            if (profile.content.showTeacher && model.teacher.isNotBlank()) {
+                Text(
+                    text = model.teacher,
+                    color = muted,
+                    fontSize = 10.sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            Spacer(Modifier.height(4.dp))
+            PreviewCountdown(
+                model = model,
+                timeFormat = timeFormat,
+                accentColor = accentColor,
+                muted = muted,
+                valueSizeSp = 21f * scale,
+            )
+            if (profile.content.showProgress && model.state == WidgetState.LESSON) {
+                Spacer(Modifier.height(6.dp))
+                WidgetProgressPreview(
+                    progress = model.progress.coerceIn(0f, 1f),
+                    profile = profile,
+                    accent = accent,
+                    muted = muted,
+                )
+            }
+        }
+        Spacer(Modifier.width(10.dp))
+        Column(modifier = Modifier.weight(0.56f)) {
+            if (profile.content.showLessonList) {
+                val contentHeight = height.value - profile.background.paddingDp * 2f
+                val maxRows = (contentHeight / 19f).toInt().coerceAtLeast(1)
+                model.visibleRows(maxRows).forEach { row ->
+                    PreviewLessonRow(
+                        row = row,
+                        highlighted = row.number == model.activeRowNumber,
+                        content = content,
+                        muted = muted,
+                        accentColor = accentColor,
+                        showNumber = profile.content.showLessonNumber,
+                        showRoom = profile.content.showRooms,
                     )
                 }
             }
-            Spacer(Modifier.height(8.dp))
-            when (model.state) {
-                WidgetState.LESSON,
-                WidgetState.BREAK,
-                WidgetState.BEFORE_FIRST,
-                -> {
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        if (model.subjectIcon.isNotBlank()) {
-                            Box(
-                                modifier = Modifier
-                                    .size(34.dp)
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .background(Color(accent).copy(alpha = 0.16f)),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Text(model.subjectIcon, fontSize = 16.sp)
-                            }
-                            Spacer(Modifier.width(8.dp))
-                        }
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = model.subjectTitle,
-                                color = content,
-                                fontSize = 19.sp,
-                                fontWeight = FontWeight.Bold,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                            if (model.room.isNotBlank()) {
-                                Text(
-                                    text = "каб. ${model.room}",
-                                    color = muted,
-                                    fontSize = 10.sp,
-                                )
-                            }
-                        }
-                        Column(horizontalAlignment = Alignment.End) {
-                            Text(
-                                text = if (timeFormat == TimeFormat.MM_SS && model.secondsLeft > 0) {
-                                    formatMmSs(model.secondsLeft)
-                                } else {
-                                    model.countdownValue
-                                },
-                                color = accentColor,
-                                fontSize = 21.sp,
-                                fontWeight = FontWeight.Bold,
-                            )
-                            if (model.countdownLabel.isNotBlank()) {
-                                Text(
-                                    text = model.countdownLabel,
-                                    color = muted,
-                                    fontSize = 9.sp,
-                                )
-                            }
-                        }
-                    }
-                    if (profile.content.showProgress && model.state == WidgetState.LESSON) {
-                        Spacer(Modifier.height(8.dp))
-                        WidgetProgressPreview(
-                            progress = model.progress.coerceIn(0f, 1f),
-                            profile = profile,
-                            accent = accent,
-                            muted = muted,
-                        )
-                    }
-                    if (profile.content.showNext && model.hasNext) {
-                        Spacer(Modifier.height(8.dp))
-                        Row {
-                            Text(
-                                text = model.nextPrefix,
-                                color = muted,
-                                fontSize = 10.sp,
-                            )
-                            Spacer(Modifier.width(4.dp))
-                            Text(
-                                text = model.nextTitle,
-                                color = content,
-                                fontSize = 10.sp,
-                                fontWeight = FontWeight.Medium,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis,
-                            )
-                        }
-                    }
-                    // Reserve room for the header, lesson row, progress block and
-                    // the "next" line before deciding how many list rows fit.
-                    val ringShown = profile.content.showProgress &&
-                        profile.progress.style == ProgressStyle.RING
-                    val baseHeight = if (ringShown) 172f else 144f
-                    val rowsCount = ((height.value - baseHeight) / 17f)
-                        .toInt()
-                        .coerceIn(0, 4)
-                    if (profile.content.showLessonList && rowsCount > 0) {
-                        Spacer(Modifier.height(6.dp))
-                        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                            model.rows.take(rowsCount).forEach { row ->
-                                Row(verticalAlignment = Alignment.CenterVertically) {
-                                    Text(
-                                        text = row.number.toString(),
-                                        color = if (row.isCurrent) accentColor else muted,
-                                        fontSize = 9.sp,
-                                        fontWeight = FontWeight.Bold,
-                                    )
-                                    Spacer(Modifier.width(6.dp))
-                                    Text(
-                                        text = row.title,
-                                        color = if (row.isCancelled) muted else content,
-                                        fontSize = 10.sp,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis,
-                                        modifier = Modifier.weight(1f),
-                                    )
-                                    if (profile.content.showRooms && row.room.isNotBlank()) {
-                                        Text(row.room, color = muted, fontSize = 9.sp)
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
+        }
+    }
+}
 
-                else -> {
-                    Column(
-                        modifier = Modifier.fillMaxSize(),
-                        verticalArrangement = Arrangement.Center,
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                    ) {
-                        if (model.subjectIcon.isNotBlank()) {
-                            Text(model.subjectIcon, fontSize = 24.sp)
-                            Spacer(Modifier.height(4.dp))
-                        }
-                        Text(
-                            text = if (model.subjectTitle.isNotBlank()) {
-                                model.subjectTitle
-                            } else {
-                                model.headerTop
-                            },
-                            color = content,
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.Bold,
-                        )
-                        if (model.message.isNotBlank()) {
-                            Spacer(Modifier.height(2.dp))
-                            Text(
-                                text = model.message,
-                                color = muted,
-                                fontSize = 10.sp,
-                                maxLines = 2,
-                            )
-                        }
-                    }
-                }
+@Composable
+private fun IdlePreviewContent(
+    model: WidgetUiModel,
+    content: Color,
+    muted: Color,
+    accent: Int,
+    accentColor: Color,
+) {
+    Column(modifier = Modifier.fillMaxSize()) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = model.headerTop,
+                color = muted,
+                fontSize = 11.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            if (model.headerAccent.isNotBlank()) {
+                Text(
+                    text = model.headerAccent,
+                    color = accentColor,
+                    fontSize = 9.sp,
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier
+                        .clip(CircleShape)
+                        .background(Color(accent).copy(alpha = 0.16f))
+                        .padding(horizontal = 8.dp, vertical = 3.dp),
+                )
             }
+        }
+        Spacer(Modifier.height(8.dp))
+        Column(
+            modifier = Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.Center,
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Text(
+                text = if (model.subjectTitle.isNotBlank()) {
+                    model.subjectTitle
+                } else {
+                    model.headerTop
+                },
+                color = content,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Bold,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            if (model.message.isNotBlank()) {
+                Spacer(Modifier.height(2.dp))
+                Text(
+                    text = model.message,
+                    color = muted,
+                    fontSize = 10.sp,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+            if (model.state == WidgetState.FINISHED && model.lastBellText.isNotBlank()) {
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    text = model.lastBellText,
+                    color = accentColor,
+                    fontSize = 9.sp,
+                    modifier = Modifier
+                        .clip(CircleShape)
+                        .background(Color(accent).copy(alpha = 0.12f))
+                        .padding(horizontal = 8.dp, vertical = 2.dp),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PreviewCountdown(
+    model: WidgetUiModel,
+    timeFormat: TimeFormat,
+    accentColor: Color,
+    muted: Color,
+    valueSizeSp: Float,
+) {
+    val value = if (timeFormat == TimeFormat.MM_SS && model.secondsLeft > 0) {
+        formatMmSs(model.secondsLeft)
+    } else {
+        model.countdownValue
+    }
+    if (value.isNotBlank()) {
+        Row(verticalAlignment = Alignment.Bottom) {
+            Text(
+                text = value,
+                color = accentColor,
+                fontSize = valueSizeSp.sp,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+            )
+            if (model.countdownLabel.isNotBlank()) {
+                Spacer(Modifier.width(3.dp))
+                Text(
+                    text = model.countdownLabel,
+                    color = muted,
+                    fontSize = 10.sp,
+                    maxLines = 1,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PreviewLessonRow(
+    row: WidgetRow,
+    highlighted: Boolean,
+    content: Color,
+    muted: Color,
+    accentColor: Color,
+    showNumber: Boolean,
+    showRoom: Boolean,
+) {
+    val dimmedContent = content.copy(alpha = 0.62f)
+    val dimmedMuted = muted.copy(alpha = 0.55f)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = if (highlighted) 2.dp else 1.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (showNumber) {
+            Text(
+                text = row.number.toString(),
+                color = if (highlighted) accentColor else dimmedMuted,
+                fontSize = if (highlighted) 12.sp else 9.sp,
+                fontWeight = if (highlighted) FontWeight.Bold else FontWeight.Medium,
+                maxLines = 1,
+            )
+            Spacer(Modifier.width(if (highlighted) 6.dp else 4.dp))
+        }
+        Text(
+            text = if (row.isCancelled) "— ${row.title}" else row.title,
+            color = when {
+                highlighted -> accentColor
+                row.isCancelled -> dimmedMuted
+                else -> dimmedContent
+            },
+            fontSize = if (highlighted) 14.sp else 11.sp,
+            fontWeight = if (highlighted) FontWeight.Bold else FontWeight.Normal,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f),
+        )
+        if (showRoom && row.room.isNotBlank()) {
+            Spacer(Modifier.width(4.dp))
+            Text(
+                text = row.room,
+                color = if (highlighted) accentColor else dimmedMuted,
+                fontSize = if (highlighted) 10.sp else 9.sp,
+                fontWeight = if (highlighted) FontWeight.Medium else FontWeight.Normal,
+                maxLines = 1,
+            )
         }
     }
 }
@@ -268,7 +369,14 @@ private fun WidgetProgressPreview(
     accent: Int,
     muted: Color,
 ) {
-    val thickness = profile.progress.thicknessDp.coerceIn(2f, 16f)
+    val sizeDp = profile.progress.sizeDp.coerceIn(
+        WidgetProgressDefaults.MIN_SIZE_DP,
+        WidgetProgressDefaults.MAX_SIZE_DP,
+    )
+    val baseThickness = profile.progress.thicknessDp.coerceIn(2f, 16f)
+    // Bars and segments grow together with the ring.
+    val thickness = (baseThickness * sizeDp / WidgetProgressDefaults.DEFAULT_SIZE_DP)
+        .coerceIn(2f, 24f)
     val accentColor = Color(accent)
     val trackColor = muted.copy(alpha = 0.3f)
     when (profile.progress.style) {
@@ -303,51 +411,90 @@ private fun WidgetProgressPreview(
         }
 
         ProgressStyle.RING -> {
-            val ringSize = 26f
-            val ringWidth = thickness.coerceIn(2f, 6f).coerceAtMost(ringSize / 3f).dp
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Canvas(modifier = Modifier.size(ringSize.dp)) {
-                    val strokePx = ringWidth.toPx()
-                    val inset = strokePx / 2f
-                    val arcSize = Size(size.width - strokePx, size.height - strokePx)
-                    val style = Stroke(width = strokePx, cap = StrokeCap.Round)
-                    drawArc(
-                        color = trackColor,
-                        startAngle = 0f,
-                        sweepAngle = 360f,
-                        useCenter = false,
-                        topLeft = Offset(inset, inset),
-                        size = arcSize,
-                        style = style,
+            val ringSize = sizeDp
+            val percentInside = ringSize >= WidgetProgressDefaults.INSIDE_PERCENT_FROM_DP
+            val maxStroke = if (percentInside) {
+                (ringSize * 0.16f).coerceIn(6f, 10f)
+            } else {
+                6f
+            }
+            val ringWidth = baseThickness.coerceIn(2f, maxStroke).coerceAtMost(ringSize / 3f).dp
+            val percent = "${(progress * 100f).roundToInt()}%"
+            if (percentInside) {
+                val percentSize = (ringSize * 0.24f).coerceIn(9f, 15f).sp
+                Box(
+                    modifier = Modifier.size(ringSize.dp),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    RingCanvas(
+                        ringSizeDp = ringSize,
+                        ringWidth = ringWidth,
+                        progress = progress,
+                        accentColor = accentColor,
+                        trackColor = trackColor,
                     )
-                    if (progress > 0f) {
-                        drawArc(
-                            color = accentColor,
-                            startAngle = -90f,
-                            sweepAngle = 360f * progress,
-                            useCenter = false,
-                            topLeft = Offset(inset, inset),
-                            size = arcSize,
-                            style = style,
-                        )
-                    }
-                }
-                Spacer(Modifier.width(6.dp))
-                Text(
-                    text = "${(progress * 100f).roundToInt()}%",
-                    color = accentColor,
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Bold,
-                )
-                if (profile.progress.showElapsed) {
-                    Spacer(Modifier.width(4.dp))
                     Text(
-                        text = "прошло",
-                        color = muted,
-                        fontSize = 9.sp,
+                        text = percent,
+                        color = accentColor,
+                        fontSize = percentSize,
+                        fontWeight = FontWeight.Bold,
+                        maxLines = 1,
+                    )
+                }
+            } else {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    RingCanvas(
+                        ringSizeDp = ringSize,
+                        ringWidth = ringWidth,
+                        progress = progress,
+                        accentColor = accentColor,
+                        trackColor = trackColor,
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        text = percent,
+                        color = accentColor,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Bold,
                     )
                 }
             }
+        }
+    }
+}
+
+@Composable
+private fun RingCanvas(
+    ringSizeDp: Float,
+    ringWidth: Dp,
+    progress: Float,
+    accentColor: Color,
+    trackColor: Color,
+) {
+    Canvas(modifier = Modifier.size(ringSizeDp.dp)) {
+        val strokePx = ringWidth.toPx()
+        val inset = strokePx / 2f
+        val arcSize = Size(size.width - strokePx, size.height - strokePx)
+        val style = Stroke(width = strokePx, cap = StrokeCap.Round)
+        drawArc(
+            color = trackColor,
+            startAngle = 0f,
+            sweepAngle = 360f,
+            useCenter = false,
+            topLeft = Offset(inset, inset),
+            size = arcSize,
+            style = style,
+        )
+        if (progress > 0f) {
+            drawArc(
+                color = accentColor,
+                startAngle = -90f,
+                sweepAngle = 360f * progress,
+                useCenter = false,
+                topLeft = Offset(inset, inset),
+                size = arcSize,
+                style = style,
+            )
         }
     }
 }

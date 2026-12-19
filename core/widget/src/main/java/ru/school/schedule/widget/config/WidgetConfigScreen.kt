@@ -53,6 +53,7 @@ import ru.school.schedule.domain.widget.TapActionType
 import ru.school.schedule.domain.widget.WidgetContentFlags
 import ru.school.schedule.domain.widget.WidgetFont
 import ru.school.schedule.domain.widget.WidgetProfile
+import ru.school.schedule.domain.widget.WidgetProgressDefaults
 import ru.school.schedule.domain.widget.WidgetShape
 import ru.school.schedule.domain.widget.WidgetSizeMode
 import ru.school.schedule.widget.R
@@ -251,6 +252,21 @@ fun WidgetConfigScreen(
             }
 
             Text(
+                text = "${stringResource(R.string.progress_size_label)}: " +
+                    "${profile.progress.sizeDp.toInt()} dp",
+                style = MaterialTheme.typography.bodyMedium,
+            )
+            Slider(
+                value = profile.progress.sizeDp,
+                onValueChange = { value ->
+                    onUpdate { it.copy(progress = it.progress.copy(sizeDp = value)) }
+                },
+                modifier = Modifier.fillMaxWidth(),
+                valueRange = WidgetProgressDefaults.MIN_SIZE_DP..WidgetProgressDefaults.MAX_SIZE_DP,
+                steps = 19,
+            )
+
+            Text(
                 text = "Толщина индикатора: ${profile.progress.thicknessDp.toInt()} dp",
                 style = MaterialTheme.typography.bodyMedium,
             )
@@ -263,9 +279,6 @@ fun WidgetConfigScreen(
                 valueRange = 2f..16f,
                 steps = 11,
             )
-            ToggleRow("Показывать прошедшее время", profile.progress.showElapsed) { elapsed ->
-                onUpdate { it.copy(progress = it.progress.copy(showElapsed = elapsed)) }
-            }
 
             SectionTitle("Текст")
             Text(
@@ -482,23 +495,14 @@ private fun ContentToggles(
         ToggleRow(stringResource(R.string.toggle_rooms), flags.showRooms) {
             onChange(flags.copy(showRooms = it))
         }
-        ToggleRow(stringResource(R.string.toggle_icons), flags.showSubjectIcons) {
-            onChange(flags.copy(showSubjectIcons = it))
-        }
         ToggleRow(stringResource(R.string.toggle_teacher), flags.showTeacher) {
             onChange(flags.copy(showTeacher = it))
-        }
-        ToggleRow(stringResource(R.string.toggle_next), flags.showNext) {
-            onChange(flags.copy(showNext = it))
         }
         ToggleRow(stringResource(R.string.toggle_progress), flags.showProgress) {
             onChange(flags.copy(showProgress = it))
         }
         ToggleRow(stringResource(R.string.toggle_lesson_number), flags.showLessonNumber) {
             onChange(flags.copy(showLessonNumber = it))
-        }
-        ToggleRow(stringResource(R.string.toggle_class), flags.showClassName) {
-            onChange(flags.copy(showClassName = it))
         }
     }
 }

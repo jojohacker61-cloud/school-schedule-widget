@@ -13,8 +13,10 @@ import ru.school.schedule.domain.model.ThemeMode
 import ru.school.schedule.domain.model.ThemeSource
 import ru.school.schedule.domain.model.ThemeSpec
 import ru.school.schedule.domain.model.WeekParity
+import ru.school.schedule.domain.widget.ProgressStyle
 import ru.school.schedule.domain.widget.WidgetProfile
 import ru.school.schedule.domain.widget.WidgetProfileCodec
+import ru.school.schedule.domain.widget.WidgetProgressSpec
 import ru.school.schedule.domain.widget.WidgetState
 import ru.school.schedule.domain.widget.WidgetContentFlags
 import ru.school.schedule.domain.widget.WidgetModelFactory
@@ -79,6 +81,29 @@ class ThemeAndWidgetModelTest {
     }
 
     @Test
+    fun `progress size serializes and defaults`() {
+        val profile = WidgetProfile(
+            appWidgetId = 7,
+            progress = WidgetProgressSpec(
+                style = ProgressStyle.RING,
+                sizeDp = 50f,
+            ),
+        )
+        val decoded = WidgetProfileCodec.decode(WidgetProfileCodec.encode(profile))
+        assertNotNull(decoded)
+        assertEquals(50f, decoded!!.progress.sizeDp, 0.001f)
+
+        // Profiles saved with the removed showElapsed / size fields still decode.
+        val legacy = WidgetProfileCodec.decode(
+            """{"appWidgetId":8,"progress":{"style":"BAR","thicknessDp":4.0,"showElapsed":true,"size":"LARGE"}}""",
+        )
+        assertNotNull(legacy)
+        assertEquals(4f, legacy!!.progress.thicknessDp, 0.001f)
+        assertEquals(26f, legacy.progress.sizeDp, 0.001f)
+        assertEquals(ProgressStyle.BAR, legacy.progress.style)
+    }
+
+    @Test
     fun `widget model mirrors the lesson state`() {
         val resolver = ru.school.schedule.domain.time.TimeResolver(ZoneId.of("UTC"))
         val date = LocalDate.of(2026, 1, 5)
@@ -115,6 +140,8 @@ class ThemeAndWidgetModelTest {
         assertEquals("Истор. (8)", model.nextTitle)
         assertEquals(2, model.rows.size)
         assertTrue(model.rows.first().isCurrent)
+        assertTrue(model.rows[1].isNext)
+        assertEquals(1, model.activeRowNumber)
         assertEquals("каб. 4", model.headerTop)
     }
 

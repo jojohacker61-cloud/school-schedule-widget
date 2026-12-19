@@ -8,7 +8,6 @@ import android.graphics.Paint
 import android.graphics.RectF
 import android.os.SystemClock
 import android.util.TypedValue
-import android.view.View
 import android.widget.RemoteViews
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -49,6 +48,7 @@ import ru.school.schedule.domain.widget.BackgroundStyle
 import ru.school.schedule.domain.widget.ProgressStyle
 import ru.school.schedule.domain.widget.WidgetFont
 import ru.school.schedule.domain.widget.WidgetProfile
+import ru.school.schedule.domain.widget.WidgetProgressDefaults
 import ru.school.schedule.domain.widget.WidgetRow
 import ru.school.schedule.domain.widget.WidgetShape
 import ru.school.schedule.domain.widget.WidgetState
@@ -123,35 +123,49 @@ fun WidgetContent(
     }
 
     Box(modifier = root) {
-        Column(modifier = GlanceModifier.fillMaxSize()) {
-            HeaderRow(model, accent, muted, layout)
-            Spacer(GlanceModifier.height(6.dp))
-            when (model.state) {
-                WidgetState.LESSON,
-                WidgetState.BREAK,
-                WidgetState.BEFORE_FIRST,
-                -> ActiveContent(
-                    model = model,
-                    profile = profile,
-                    colors = colors,
-                    timeFormat = timeFormat,
-                    accent = accent,
-                    contentColor = onBackground,
-                    muted = muted,
-                    layout = layout,
-                    size = size,
-                )
+        when (model.state) {
+            WidgetState.LESSON,
+            WidgetState.BREAK,
+            WidgetState.BEFORE_FIRST,
+            -> {
+                if (layout == WidgetLayoutClass.COMPACT) {
+                    CompactContent(
+                        model = model,
+                        profile = profile,
+                        timeFormat = timeFormat,
+                        accent = accent,
+                        contentColor = onBackground,
+                        muted = muted,
+                    )
+                } else {
+                    ActiveContent(
+                        model = model,
+                        profile = profile,
+                        timeFormat = timeFormat,
+                        accent = accent,
+                        contentColor = onBackground,
+                        muted = muted,
+                        layout = layout,
+                        size = size,
+                    )
+                }
+            }
 
-                WidgetState.FINISHED,
-                WidgetState.WEEKEND,
-                WidgetState.NO_DATA,
-                -> IdleContent(
-                    model = model,
-                    contentColor = onBackground,
-                    muted = muted,
-                    accent = accent,
-                    compact = layout == WidgetLayoutClass.COMPACT,
-                )
+            WidgetState.FINISHED,
+            WidgetState.WEEKEND,
+            WidgetState.NO_DATA,
+            -> {
+                Column(modifier = GlanceModifier.fillMaxSize()) {
+                    HeaderRow(model, accent, muted, layout)
+                    Spacer(GlanceModifier.height(6.dp))
+                    IdleContent(
+                        model = model,
+                        contentColor = onBackground,
+                        muted = muted,
+                        accent = accent,
+                        compact = layout == WidgetLayoutClass.COMPACT,
+                    )
+                }
             }
         }
     }
@@ -201,11 +215,66 @@ private fun HeaderRow(
     }
 }
 
+/**
+ * Small (2x2) layout: only the subject, the remaining time in minutes
+ * and the progress indicator.
+ */
+@Composable
+private fun CompactContent(
+    model: WidgetUiModel,
+    profile: WidgetProfile,
+    timeFormat: TimeFormat,
+    accent: Int,
+    contentColor: Int,
+    muted: Int,
+) {
+    val scale = profile.text.scalePercent / 100f
+    Column(
+        modifier = GlanceModifier.fillMaxSize(),
+        verticalAlignment = Alignment.Vertical.CenterVertically,
+        horizontalAlignment = Alignment.Horizontal.Start,
+    ) {
+        Text(
+            text = model.subjectTitle,
+            style = TextStyle(
+                color = fixedColor(contentColor),
+                fontSize = (16f * scale).sp,
+                fontWeight = FontWeight.Bold,
+                fontFamily = profile.text.font.toGlanceFamily(),
+            ),
+            maxLines = 2,
+        )
+        Spacer(GlanceModifier.height(2.dp))
+        Countdown(
+            model = model,
+            timeFormat = timeFormat,
+            accent = accent,
+            muted = muted,
+            valueSizeSp = 20f * scale,
+            labelSizeSp = 10f,
+            chronometerHeightDp = 24f,
+        )
+        if (profile.content.showProgress && model.state == WidgetState.LESSON) {
+            Spacer(GlanceModifier.height(4.dp))
+            ProgressBlock(
+                model = model,
+                profile = profile,
+                accent = accent,
+                muted = muted,
+            )
+        }
+    }
+}
+
+/**
+ * Regular layout: subject and room on the left, full lesson list on the right.
+ * The current lesson (or the next one when there is no current lesson) is
+ * highlighted in the accent colour and slightly larger; the rest are dimmed.
+ */
 @Composable
 private fun ActiveContent(
     model: WidgetUiModel,
     profile: WidgetProfile,
-    colors: WidgetColors,
     timeFormat: TimeFormat,
     accent: Int,
     contentColor: Int,
@@ -213,37 +282,55 @@ private fun ActiveContent(
     layout: WidgetLayoutClass,
     size: DpSize,
 ) {
-    val compact = layout == WidgetLayoutClass.COMPACT
     val scale = profile.text.scalePercent / 100f
     val titleSize = when (layout) {
-        WidgetLayoutClass.COMPACT -> 18f
-        WidgetLayoutClass.SHORT_WIDE -> 18f
-        WidgetLayoutClass.MEDIUM -> 20f
+        WidgetLayoutClass.SHORT_WIDE -> 19f
+        WidgetLayoutClass.MEDIUM -> 15f
         WidgetLayoutClass.MEDIUM_WIDE -> 20f
         WidgetLayoutClass.TALL -> 22f
         WidgetLayoutClass.LARGE -> 24f
+        WidgetLayoutClass.COMPACT -> 16f
     } * scale
+    val countdownSize = when (layout) {
+        WidgetLayoutClass.SHORT_WIDE -> 22f
+        WidgetLayoutClass.MEDIUM -> 19f
+        WidgetLayoutClass.MEDIUM_WIDE -> 23f
+        WidgetLayoutClass.TALL -> 25f
+        WidgetLayoutClass.LARGE -> 27f
+        WidgetLayoutClass.COMPACT -> 20f
+    } * scale
+    val rowScale = if (layout == WidgetLayoutClass.MEDIUM) 0.9f else 1f
+    val rows = model.visibleRows(
+        WidgetSizes.visibleRows(
+            heightDp = size.height.value,
+            showList = profile.content.showLessonList,
+            paddingDp = profile.background.paddingDp,
+        ),
+    )
+
+    val gapDp = 10f
+    val availableWidth = (
+        size.width.value - profile.background.paddingDp * 2f - gapDp
+        ).coerceAtLeast(0f)
+    val leftWidth = availableWidth * 0.44f
 
     Row(
-        modifier = GlanceModifier.fillMaxWidth(),
-        verticalAlignment = Alignment.Vertical.CenterVertically,
+        modifier = GlanceModifier.fillMaxSize(),
+        verticalAlignment = Alignment.Vertical.Top,
     ) {
-        if (model.subjectIcon.isNotBlank()) {
-            Box(
-                modifier = GlanceModifier
-                    .size(if (compact) 30.dp else 38.dp)
-                    .background(Color(accent.withAlpha(24)))
-                    .cornerRadius(12.dp),
-                contentAlignment = Alignment.Center,
-            ) {
+        Column(modifier = GlanceModifier.width(leftWidth.dp)) {
+            if (model.headerAccent.isNotBlank()) {
                 Text(
-                    text = model.subjectIcon,
-                    style = TextStyle(fontSize = if (compact) 15.sp else 19.sp),
+                    text = model.headerAccent,
+                    style = TextStyle(
+                        color = fixedColor(accent),
+                        fontSize = 10.sp,
+                        fontWeight = FontWeight.Bold,
+                    ),
+                    maxLines = 1,
                 )
+                Spacer(GlanceModifier.height(1.dp))
             }
-            Spacer(GlanceModifier.width(8.dp))
-        }
-        Column(modifier = GlanceModifier.defaultWeight()) {
             Text(
                 text = model.subjectTitle,
                 style = TextStyle(
@@ -252,14 +339,14 @@ private fun ActiveContent(
                     fontWeight = FontWeight.Bold,
                     fontFamily = profile.text.font.toGlanceFamily(),
                 ),
-                maxLines = if (compact) 2 else 1,
+                maxLines = 2,
             )
             if (profile.content.showRooms && model.room.isNotBlank()) {
                 Text(
                     text = "каб. ${model.room}",
                     style = TextStyle(
                         color = fixedColor(muted),
-                        fontSize = (if (compact) 10f else 11f).sp,
+                        fontSize = 11.sp,
                     ),
                     maxLines = 1,
                 )
@@ -267,57 +354,46 @@ private fun ActiveContent(
             if (profile.content.showTeacher && model.teacher.isNotBlank()) {
                 Text(
                     text = model.teacher,
-                    style = TextStyle(color = fixedColor(muted), fontSize = 10.sp),
+                    style = TextStyle(
+                        color = fixedColor(muted),
+                        fontSize = 10.sp,
+                    ),
                     maxLines = 1,
                 )
             }
-        }
-        Spacer(GlanceModifier.width(6.dp))
-        Countdown(
-            model = model,
-            timeFormat = timeFormat,
-            accent = accent,
-            muted = muted,
-            compact = compact,
-        )
-    }
-
-    if (profile.content.showProgress && model.state == WidgetState.LESSON) {
-        Spacer(GlanceModifier.height(6.dp))
-        ProgressBlock(
-            model = model,
-            profile = profile,
-            accent = accent,
-            muted = muted,
-        )
-    }
-
-    if (profile.content.showNext && model.hasNext && layout != WidgetLayoutClass.COMPACT) {
-        Spacer(GlanceModifier.height(6.dp))
-        Row(verticalAlignment = Alignment.Vertical.CenterVertically) {
-            Text(
-                text = model.nextPrefix,
-                style = TextStyle(color = fixedColor(muted), fontSize = 11.sp),
+            Spacer(GlanceModifier.height(3.dp))
+            Countdown(
+                model = model,
+                timeFormat = timeFormat,
+                accent = accent,
+                muted = muted,
+                valueSizeSp = countdownSize,
+                labelSizeSp = 10f,
+                chronometerHeightDp = 28f,
             )
-            Spacer(GlanceModifier.width(5.dp))
-            Text(
-                text = model.nextTitle,
-                style = TextStyle(
-                    color = fixedColor(contentColor),
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Medium,
-                ),
-                maxLines = 1,
-            )
+            if (profile.content.showProgress && model.state == WidgetState.LESSON) {
+                Spacer(GlanceModifier.height(6.dp))
+                ProgressBlock(
+                    model = model,
+                    profile = profile,
+                    accent = accent,
+                    muted = muted,
+                )
+            }
         }
-    }
-
-    val rows = WidgetSizes.visibleRows(size.height.value, profile.content.showLessonList)
-    if (rows > 0 && model.rows.isNotEmpty() && layout != WidgetLayoutClass.SHORT_WIDE) {
-        Spacer(GlanceModifier.height(6.dp))
-        Column(modifier = GlanceModifier.fillMaxWidth()) {
-            model.rows.take(rows).forEach { row ->
-                LessonLine(row = row, contentColor = contentColor, muted = muted, accent = accent)
+        Spacer(GlanceModifier.width(gapDp.dp))
+        Column(modifier = GlanceModifier.defaultWeight()) {
+            rows.forEach { row ->
+                LessonLine(
+                    row = row,
+                    highlighted = row.number == model.activeRowNumber,
+                    contentColor = contentColor,
+                    muted = muted,
+                    accent = accent,
+                    showNumber = profile.content.showLessonNumber,
+                    showRoom = profile.content.showRooms,
+                    rowScale = rowScale,
+                )
             }
         }
     }
@@ -329,7 +405,9 @@ private fun Countdown(
     timeFormat: TimeFormat,
     accent: Int,
     muted: Int,
-    compact: Boolean,
+    valueSizeSp: Float,
+    labelSizeSp: Float,
+    chronometerHeightDp: Float,
 ) {
     val context = LocalContext.current
     if (timeFormat == TimeFormat.MM_SS && model.secondsLeft > 0) {
@@ -337,23 +415,28 @@ private fun Countdown(
             context = context,
             secondsLeft = model.secondsLeft,
             color = accent,
-            sizeSp = if (compact) 18f else 22f,
+            sizeSp = valueSizeSp,
+            heightDp = chronometerHeightDp,
         )
     } else if (model.countdownValue.isNotBlank()) {
-        Column(horizontalAlignment = Alignment.Horizontal.End) {
+        Row(verticalAlignment = Alignment.Vertical.Bottom) {
             Text(
                 text = model.countdownValue,
                 style = TextStyle(
                     color = fixedColor(accent),
-                    fontSize = (if (compact) 20f else 24f).sp,
+                    fontSize = valueSizeSp.sp,
                     fontWeight = FontWeight.Bold,
                 ),
                 maxLines = 1,
             )
             if (model.countdownLabel.isNotBlank()) {
+                Spacer(GlanceModifier.width(3.dp))
                 Text(
                     text = model.countdownLabel,
-                    style = TextStyle(color = fixedColor(muted), fontSize = 9.sp),
+                    style = TextStyle(
+                        color = fixedColor(muted),
+                        fontSize = labelSizeSp.sp,
+                    ),
                     maxLines = 1,
                 )
             }
@@ -368,6 +451,7 @@ private fun Chronometer(
     secondsLeft: Long,
     color: Int,
     sizeSp: Float,
+    heightDp: Float,
 ) {
     val remoteViews = remember(context, secondsLeft, color, sizeSp) {
         val base = SystemClock.elapsedRealtime() + secondsLeft.coerceAtLeast(0L) * 1000L
@@ -384,12 +468,11 @@ private fun Chronometer(
     }
     AndroidRemoteViews(
         remoteViews = remoteViews,
-        modifier = GlanceModifier.height(30.dp),
+        modifier = GlanceModifier.height(heightDp.dp),
     )
 }
 
 private const val SEGMENT_COUNT = 10
-private const val RING_SIZE_DP = 26f
 
 @OptIn(ExperimentalGlanceRemoteViewsApi::class)
 @Composable
@@ -401,7 +484,14 @@ private fun ProgressBlock(
 ) {
     val context = LocalContext.current
     val progress = model.progress.coerceIn(0f, 1f)
-    val thicknessDp = profile.progress.thicknessDp.coerceIn(2f, 16f)
+    val sizeDp = profile.progress.sizeDp.coerceIn(
+        WidgetProgressDefaults.MIN_SIZE_DP,
+        WidgetProgressDefaults.MAX_SIZE_DP,
+    )
+    val baseThicknessDp = profile.progress.thicknessDp.coerceIn(2f, 16f)
+    // Bars and segments grow together with the ring.
+    val thicknessDp = (baseThicknessDp * sizeDp / WidgetProgressDefaults.DEFAULT_SIZE_DP)
+        .coerceIn(2f, 24f)
     val track = muted.withAlpha(30)
     when (profile.progress.style) {
         ProgressStyle.NONE -> Unit
@@ -441,22 +531,21 @@ private fun ProgressBlock(
                 progress,
                 accent,
                 track,
-                thicknessDp,
-                profile.progress.showElapsed,
+                baseThicknessDp,
+                sizeDp,
             ) {
                 buildRingRemoteViews(
                     context = context,
                     progress = progress,
                     accent = accent,
-                    muted = muted,
                     track = track,
-                    thicknessDp = thicknessDp,
-                    showElapsed = profile.progress.showElapsed,
+                    thicknessDp = baseThicknessDp,
+                    ringSizeDp = sizeDp,
                 )
             }
             AndroidRemoteViews(
                 remoteViews = ring,
-                modifier = GlanceModifier.height(RING_SIZE_DP.dp),
+                modifier = GlanceModifier.height(sizeDp.dp),
             )
         }
     }
@@ -471,16 +560,24 @@ private fun buildRingRemoteViews(
     context: Context,
     progress: Float,
     accent: Int,
-    muted: Int,
     track: Int,
     thicknessDp: Float,
-    showElapsed: Boolean,
+    ringSizeDp: Float,
 ): RemoteViews {
-    val density = context.resources.displayMetrics.density
-    val sizePx = (RING_SIZE_DP * density).roundToInt().coerceAtLeast(16)
-    val bitmap = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888)
+    val percentInside = ringSizeDp >= WidgetProgressDefaults.INSIDE_PERCENT_FROM_DP
+    val displayDensity = context.resources.displayMetrics.density
+    val sizePx = (ringSizeDp * displayDensity).roundToInt().coerceAtLeast(16)
+    val bitmap = Bitmap.createBitmap(sizePx, sizePx, Bitmap.Config.ARGB_8888).apply {
+        // Keep the 1:1 pixel size when the ImageView uses wrap_content.
+        density = context.resources.displayMetrics.densityDpi
+    }
     val canvas = Canvas(bitmap)
-    val stroke = thicknessDp.coerceIn(2f, 6f).coerceAtMost(RING_SIZE_DP / 3f) * density
+    val maxStrokeDp = if (percentInside) {
+        (ringSizeDp * 0.16f).coerceIn(6f, 10f)
+    } else {
+        6f
+    }
+    val stroke = thicknessDp.coerceIn(2f, maxStrokeDp).coerceAtMost(ringSizeDp / 3f) * displayDensity
     val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
         strokeWidth = stroke
@@ -495,56 +592,84 @@ private fun buildRingRemoteViews(
         canvas.drawArc(bounds, -90f, 360f * progress, false, paint)
     }
 
-    return RemoteViews(context.packageName, R.layout.widget_progress_ring).apply {
+    val layoutRes = if (percentInside) {
+        R.layout.widget_progress_ring_inside
+    } else {
+        R.layout.widget_progress_ring
+    }
+    return RemoteViews(context.packageName, layoutRes).apply {
         setImageViewBitmap(R.id.widget_progress_ring, bitmap)
         setTextViewText(R.id.widget_progress_ring_percent, "${(progress * 100).roundToInt()}%")
         setTextColor(R.id.widget_progress_ring_percent, accent)
-        setTextViewText(R.id.widget_progress_ring_elapsed, "прошло")
-        setTextColor(R.id.widget_progress_ring_elapsed, muted)
-        setViewVisibility(
-            R.id.widget_progress_ring_elapsed,
-            if (showElapsed) View.VISIBLE else View.GONE,
-        )
+        if (percentInside) {
+            val percentSizeSp = (ringSizeDp * 0.24f).coerceIn(9f, 15f)
+            setTextViewTextSize(
+                R.id.widget_progress_ring_percent,
+                TypedValue.COMPLEX_UNIT_SP,
+                percentSizeSp,
+            )
+        }
     }
 }
 
 @Composable
 private fun LessonLine(
     row: WidgetRow,
+    highlighted: Boolean,
     contentColor: Int,
     muted: Int,
     accent: Int,
+    showNumber: Boolean,
+    showRoom: Boolean,
+    rowScale: Float = 1f,
 ) {
+    val dimmedContent = contentColor.withAlpha(62)
+    val dimmedMuted = muted.withAlpha(58)
+    val titleSize = (if (highlighted) 14f else 11f) * rowScale
+    val numberSize = (if (highlighted) 11f else 9f) * rowScale
+    val roomSize = (if (highlighted) 10f else 9f) * rowScale
     Row(
-        modifier = GlanceModifier.fillMaxWidth().padding(vertical = 2.dp),
+        modifier = GlanceModifier.fillMaxWidth().padding(vertical = 1.dp),
         verticalAlignment = Alignment.Vertical.CenterVertically,
     ) {
-        Text(
-            text = row.number.toString(),
-            style = TextStyle(
-                color = fixedColor(if (row.isCurrent) accent else muted),
-                fontSize = 10.sp,
-                fontWeight = FontWeight.Bold,
-            ),
-        )
-        Spacer(GlanceModifier.width(6.dp))
+        if (showNumber) {
+            Text(
+                text = row.number.toString(),
+                style = TextStyle(
+                    color = fixedColor(if (highlighted) accent else dimmedMuted),
+                    fontSize = numberSize.sp,
+                    fontWeight = if (highlighted) FontWeight.Bold else FontWeight.Medium,
+                ),
+                maxLines = 1,
+            )
+            Spacer(GlanceModifier.width(if (highlighted) 5.dp else 4.dp))
+        }
         Box(modifier = GlanceModifier.defaultWeight()) {
             Text(
                 text = if (row.isCancelled) "— ${row.title}" else row.title,
                 style = TextStyle(
                     color = fixedColor(
-                        if (row.isCancelled) muted else if (row.isCurrent) accent else contentColor,
+                        when {
+                            highlighted -> accent
+                            row.isCancelled -> dimmedMuted
+                            else -> dimmedContent
+                        },
                     ),
-                    fontSize = 11.sp,
-                    fontWeight = if (row.isCurrent) FontWeight.Bold else FontWeight.Normal,
+                    fontSize = titleSize.sp,
+                    fontWeight = if (highlighted) FontWeight.Bold else FontWeight.Normal,
                 ),
                 maxLines = 1,
             )
         }
-        if (row.room.isNotBlank()) {
+        if (showRoom && row.room.isNotBlank()) {
+            Spacer(GlanceModifier.width(4.dp))
             Text(
                 text = row.room,
-                style = TextStyle(color = fixedColor(muted), fontSize = 10.sp),
+                style = TextStyle(
+                    color = fixedColor(if (highlighted) accent else dimmedMuted),
+                    fontSize = roomSize.sp,
+                    fontWeight = if (highlighted) FontWeight.Medium else FontWeight.Normal,
+                ),
                 maxLines = 1,
             )
         }
@@ -564,13 +689,6 @@ private fun IdleContent(
         verticalAlignment = Alignment.Vertical.CenterVertically,
         horizontalAlignment = Alignment.Horizontal.CenterHorizontally,
     ) {
-        if (model.subjectIcon.isNotBlank()) {
-            Text(
-                text = model.subjectIcon,
-                style = TextStyle(fontSize = if (compact) 22.sp else 28.sp),
-            )
-            Spacer(GlanceModifier.height(4.dp))
-        }
         Text(
             text = if (model.subjectTitle.isNotBlank()) model.subjectTitle else model.headerTop,
             style = TextStyle(

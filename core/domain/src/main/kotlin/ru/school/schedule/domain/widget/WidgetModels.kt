@@ -40,6 +40,15 @@ enum class ProgressStyle {
     RING, SEGMENTS, BAR, NONE
 }
 
+object WidgetProgressDefaults {
+    const val MIN_SIZE_DP = 24f
+    const val MAX_SIZE_DP = 64f
+    const val DEFAULT_SIZE_DP = 26f
+
+    /** From this ring diameter the percentage is drawn inside the ring. */
+    const val INSIDE_PERCENT_FROM_DP = 36f
+}
+
 @Serializable
 enum class TapActionType {
     OPEN_APP, OPEN_TODAY, OPEN_SCHEDULE, OPEN_LESSON, REFRESH
@@ -86,7 +95,7 @@ data class WidgetContentFlags(
 data class WidgetProgressSpec(
     val style: ProgressStyle = ProgressStyle.RING,
     val thicknessDp: Float = 6f,
-    val showElapsed: Boolean = false,
+    val sizeDp: Float = WidgetProgressDefaults.DEFAULT_SIZE_DP,
 )
 
 @Serializable
@@ -159,6 +168,7 @@ data class WidgetRow(
     val room: String,
     val isCurrent: Boolean,
     val isCancelled: Boolean,
+    val isNext: Boolean = false,
 )
 
 data class WidgetUiModel(
@@ -186,6 +196,24 @@ data class WidgetUiModel(
 ) {
     val hasNext: Boolean get() = nextTitle.isNotBlank()
     val hasSubject: Boolean get() = subjectTitle.isNotBlank()
+
+    /** Current lesson when one is in progress, otherwise the next upcoming lesson. */
+    val activeRowNumber: Int?
+        get() = rows.firstOrNull { it.isCurrent }?.number
+            ?: rows.firstOrNull { it.isNext }?.number
+
+    /**
+     * Rows that fit into [maxRows]. When the whole list does not fit, the
+     * window slides so the active lesson stays visible.
+     */
+    fun visibleRows(maxRows: Int): List<WidgetRow> {
+        if (maxRows <= 0) return emptyList()
+        if (rows.size <= maxRows) return rows
+        val activeIndex = rows.indexOfFirst { it.number == activeRowNumber }
+        if (activeIndex < 0) return rows.take(maxRows)
+        val start = (activeIndex - maxRows / 2).coerceIn(0, rows.size - maxRows)
+        return rows.subList(start, start + maxRows)
+    }
 }
 
 object WidgetModelFactory {
@@ -208,6 +236,7 @@ object WidgetModelFactory {
                 room = slot.room,
                 isCurrent = slot.isCurrent,
                 isCancelled = slot.isCancelled,
+                isNext = slot.isNext,
             )
         }
 

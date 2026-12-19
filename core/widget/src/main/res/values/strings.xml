@@ -56,6 +56,8 @@
     <string name="progress_bar">Полоса</string>
     <string name="progress_none">Скрыть</string>
 
+    <string name="progress_size_label">Размер прогресса</string>
+
     <string name="toggle_lesson_list">Список уроков</string>
     <string name="toggle_rooms">Кабинеты</string>
     <string name="toggle_icons">Иконки предметов</string>

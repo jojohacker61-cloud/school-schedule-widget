@@ -37,20 +37,31 @@ object WidgetSizes {
         WidgetSizeMode.LARGE -> setOf(CELL_4X4, CELL_5X4)
     }
 
+    /**
+     * Breakpoints are tuned to the sizes launchers actually allocate, where
+     * one grid cell is roughly 95–110 dp: a 2×2 widget is about 172×224 dp,
+     * 3×2 about 266×224 dp and 4×3 about 360×344 dp.
+     */
     fun layoutClassFor(widthDp: Float, heightDp: Float): WidgetLayoutClass = when {
-        heightDp < 135f && widthDp >= 220f -> WidgetLayoutClass.SHORT_WIDE
-        heightDp < 135f -> WidgetLayoutClass.COMPACT
-        heightDp < 195f && widthDp >= 220f -> WidgetLayoutClass.MEDIUM_WIDE
-        heightDp < 195f -> WidgetLayoutClass.MEDIUM
-        heightDp < 245f -> WidgetLayoutClass.TALL
+        // 2×2 — the smallest widget, shows only subject and progress.
+        widthDp < 210f && heightDp < 295f -> WidgetLayoutClass.COMPACT
+        // Two rows high (3×2, 4×2, 5×2).
+        heightDp < 295f -> WidgetLayoutClass.SHORT_WIDE
+        // Narrow multi-row widgets (2×3 and taller).
+        widthDp < 210f -> WidgetLayoutClass.MEDIUM
+        // Wide three-row widgets (3×3, 4×3).
+        heightDp < 405f -> WidgetLayoutClass.MEDIUM_WIDE
+        heightDp < 520f -> WidgetLayoutClass.TALL
         else -> WidgetLayoutClass.LARGE
     }
 
-    fun visibleRows(heightDp: Float, showList: Boolean): Int {
+    fun visibleRows(heightDp: Float, showList: Boolean, paddingDp: Float = 16f): Int {
         if (!showList) return 0
-        val available = heightDp - 128f
-        if (available <= 0f) return 0
-        return (available / 34f).toInt().coerceIn(0, 8)
+        val available = heightDp - paddingDp * 2f - 2f
+        if (available < 20f) return 0
+        // One highlighted row is taller than the regular ones.
+        val count = 1 + ((available - 21f) / 17f).toInt()
+        return count.coerceIn(0, 8)
     }
 }
 

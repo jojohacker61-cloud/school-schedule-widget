@@ -4,10 +4,19 @@ import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.IntOffset
+import androidx.navigation.NavBackStackEntry
+import androidx.navigation.NavController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import ru.school.schedule.feature.schedule.BellsRoute
 import ru.school.schedule.feature.schedule.ScheduleRoute
@@ -43,76 +52,150 @@ private val navSlideSpec = tween<IntOffset>(
 @Composable
 fun SchoolScheduleNavHost() {
     val navController = rememberNavController()
-    NavHost(
-        navController = navController,
-        startDestination = Routes.TODAY,
-        enterTransition = { slideInHorizontally(animationSpec = navSlideSpec) { it } },
-        exitTransition = { slideOutHorizontally(animationSpec = navSlideSpec) { -it } },
-        popEnterTransition = { slideInHorizontally(animationSpec = navSlideSpec) { -it } },
-        popExitTransition = { slideOutHorizontally(animationSpec = navSlideSpec) { it } },
-        predictivePopEnterTransition = { _ ->
-            slideInHorizontally(animationSpec = navSlideSpec) { -it }
+    val backStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = backStackEntry?.destination?.route
+    val selectedTab = selectedTabFor(navController, currentRoute)
+
+    Scaffold(
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        bottomBar = {
+            AppBottomBar(
+                selectedTab = selectedTab,
+                onTabSelected = { tab -> selectTab(navController, selectedTab, currentRoute, tab) },
+            )
         },
-        predictivePopExitTransition = { _ ->
-            slideOutHorizontally(animationSpec = navSlideSpec) { it }
-        },
+    ) { innerPadding ->
+        NavHost(
+            navController = navController,
+            startDestination = Routes.TODAY,
+            modifier = Modifier
+                .padding(innerPadding)
+                .consumeWindowInsets(innerPadding),
+            enterTransition = {
+                val direction = tabTransitionDirection()
+                slideInHorizontally(animationSpec = navSlideSpec) { direction * it }
+            },
+            exitTransition = {
+                val direction = tabTransitionDirection()
+                slideOutHorizontally(animationSpec = navSlideSpec) { -direction * it }
+            },
+            popEnterTransition = { slideInHorizontally(animationSpec = navSlideSpec) { -it } },
+            popExitTransition = { slideOutHorizontally(animationSpec = navSlideSpec) { it } },
+            predictivePopEnterTransition = { _ ->
+                slideInHorizontally(animationSpec = navSlideSpec) { -it }
+            },
+            predictivePopExitTransition = { _ ->
+                slideOutHorizontally(animationSpec = navSlideSpec) { it }
+            },
+        ) {
+            composable(Routes.TODAY) {
+                TodayRoute(
+                    onOpenSchedule = { navController.navigate(Routes.SCHEDULE) },
+                )
+            }
+            composable(Routes.SCHEDULE) {
+                ScheduleRoute(
+                    onBack = { navController.popBackStack() },
+                    onOpenSubjects = { navController.navigate(Routes.SUBJECTS) },
+                    onOpenBells = { navController.navigate(Routes.BELLS) },
+                )
+            }
+            composable(Routes.SUBJECTS) {
+                SubjectsRoute(onBack = { navController.popBackStack() })
+            }
+            composable(Routes.BELLS) {
+                BellsRoute(onBack = { navController.popBackStack() })
+            }
+            composable(Routes.SETTINGS) {
+                SettingsRoute(
+                    appVersion = BuildConfig.VERSION_NAME,
+                    onOpenAppearance = { navController.navigate(Routes.APPEARANCE) },
+                    onOpenWidgets = { navController.navigate(Routes.WIDGETS) },
+                    onOpenGeneral = { navController.navigate(Routes.GENERAL) },
+                    onOpenHyperOs = { navController.navigate(Routes.HYPEROS) },
+                    onOpenBackup = { navController.navigate(Routes.BACKUP) },
+                    onOpenAbout = { navController.navigate(Routes.ABOUT) },
+                    onBack = { navController.popBackStack() },
+                )
+            }
+            composable(Routes.APPEARANCE) {
+                AppearanceRoute(onBack = { navController.popBackStack() })
+            }
+            composable(Routes.WIDGETS) {
+                WidgetsRoute(onBack = { navController.popBackStack() })
+            }
+            composable(Routes.GENERAL) {
+                GeneralSettingsRoute(
+                    onOpenBells = { navController.navigate(Routes.BELLS) },
+                    onBack = { navController.popBackStack() },
+                )
+            }
+            composable(Routes.HYPEROS) {
+                HyperOsRoute(onBack = { navController.popBackStack() })
+            }
+            composable(Routes.BACKUP) {
+                BackupRoute(onBack = { navController.popBackStack() })
+            }
+            composable(Routes.ABOUT) {
+                AboutRoute(
+                    appVersion = BuildConfig.VERSION_NAME,
+                    onBack = { navController.popBackStack() },
+                )
+            }
+        }
+    }
+}
+
+private fun tabOrderForRoute(route: String?): Int? = when (route) {
+    Routes.TODAY -> 0
+    Routes.SUBJECTS -> 1
+    Routes.SCHEDULE, Routes.BELLS -> 2
+    Routes.SETTINGS, Routes.APPEARANCE, Routes.WIDGETS,
+    Routes.GENERAL, Routes.HYPEROS, Routes.BACKUP, Routes.ABOUT -> 3
+    else -> null
+}
+
+private fun androidx.compose.animation.AnimatedContentTransitionScope<NavBackStackEntry>
+    .tabTransitionDirection(): Int {
+    val from = tabOrderForRoute(initialState.destination.route) ?: return 1
+    val to = tabOrderForRoute(targetState.destination.route) ?: return 1
+    return if (to >= from) 1 else -1
+}
+
+private fun selectedTabFor(navController: NavController, route: String?): AppTab = when (route) {
+    Routes.TODAY, null -> AppTab.TODAY
+    Routes.SUBJECTS -> AppTab.SUBJECTS
+    Routes.SCHEDULE -> AppTab.SCHEDULE
+    Routes.BELLS -> if (
+        navController.previousBackStackEntry?.destination?.route == Routes.GENERAL
     ) {
-        composable(Routes.TODAY) {
-            TodayRoute(
-                onOpenSchedule = { navController.navigate(Routes.SCHEDULE) },
-                onOpenSubjects = { navController.navigate(Routes.SUBJECTS) },
-                onOpenWidgets = { navController.navigate(Routes.WIDGETS) },
-                onOpenSettings = { navController.navigate(Routes.SETTINGS) },
-            )
+        AppTab.SETTINGS
+    } else {
+        AppTab.SCHEDULE
+    }
+    Routes.WIDGETS -> AppTab.SETTINGS
+    Routes.SETTINGS, Routes.APPEARANCE, Routes.GENERAL,
+    Routes.HYPEROS, Routes.BACKUP, Routes.ABOUT -> AppTab.SETTINGS
+    else -> AppTab.TODAY
+}
+
+private fun selectTab(
+    navController: NavController,
+    selectedTab: AppTab,
+    currentRoute: String?,
+    tab: AppTab,
+) {
+    if (tab == selectedTab) {
+        if (currentRoute != tab.route) {
+            navController.popBackStack(tab.route, inclusive = false)
         }
-        composable(Routes.SCHEDULE) {
-            ScheduleRoute(
-                onBack = { navController.popBackStack() },
-                onOpenSubjects = { navController.navigate(Routes.SUBJECTS) },
-                onOpenBells = { navController.navigate(Routes.BELLS) },
-            )
+        return
+    }
+    navController.navigate(tab.route) {
+        popUpTo(Routes.TODAY) {
+            saveState = true
         }
-        composable(Routes.SUBJECTS) {
-            SubjectsRoute(onBack = { navController.popBackStack() })
-        }
-        composable(Routes.BELLS) {
-            BellsRoute(onBack = { navController.popBackStack() })
-        }
-        composable(Routes.SETTINGS) {
-            SettingsRoute(
-                appVersion = BuildConfig.VERSION_NAME,
-                onOpenAppearance = { navController.navigate(Routes.APPEARANCE) },
-                onOpenWidgets = { navController.navigate(Routes.WIDGETS) },
-                onOpenGeneral = { navController.navigate(Routes.GENERAL) },
-                onOpenHyperOs = { navController.navigate(Routes.HYPEROS) },
-                onOpenBackup = { navController.navigate(Routes.BACKUP) },
-                onOpenAbout = { navController.navigate(Routes.ABOUT) },
-                onBack = { navController.popBackStack() },
-            )
-        }
-        composable(Routes.APPEARANCE) {
-            AppearanceRoute(onBack = { navController.popBackStack() })
-        }
-        composable(Routes.WIDGETS) {
-            WidgetsRoute(onBack = { navController.popBackStack() })
-        }
-        composable(Routes.GENERAL) {
-            GeneralSettingsRoute(
-                onOpenBells = { navController.navigate(Routes.BELLS) },
-                onBack = { navController.popBackStack() },
-            )
-        }
-        composable(Routes.HYPEROS) {
-            HyperOsRoute(onBack = { navController.popBackStack() })
-        }
-        composable(Routes.BACKUP) {
-            BackupRoute(onBack = { navController.popBackStack() })
-        }
-        composable(Routes.ABOUT) {
-            AboutRoute(
-                appVersion = BuildConfig.VERSION_NAME,
-                onBack = { navController.popBackStack() },
-            )
-        }
+        launchSingleTop = true
+        restoreState = true
     }
 }
