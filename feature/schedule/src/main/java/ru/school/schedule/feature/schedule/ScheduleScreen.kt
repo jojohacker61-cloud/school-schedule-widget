@@ -31,7 +31,6 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -72,6 +71,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import ru.school.schedule.designsystem.component.AppFloatingActionButton
 import ru.school.schedule.designsystem.component.Dimens
 import ru.school.schedule.designsystem.component.EmptyState
 import ru.school.schedule.designsystem.component.LessonCard
@@ -287,6 +287,7 @@ fun ScheduleScreen(
                     DropdownMenu(
                         expanded = menuExpanded,
                         onDismissRequest = { menuExpanded = false },
+                        shadowElevation = 0.dp,
                     ) {
                         DropdownMenuItem(
                             text = { Text("Скопировать день") },
@@ -322,7 +323,7 @@ fun ScheduleScreen(
         },
         floatingActionButton = {
             if (state.subjects.isNotEmpty()) {
-                ExtendedFloatingActionButton(
+                AppFloatingActionButton(
                     onClick = {
                         editorLesson = Lesson(
                             dayOfWeek = state.selectedDay,
@@ -330,8 +331,8 @@ fun ScheduleScreen(
                             subjectId = state.subjects.first().id,
                         )
                     },
-                    icon = { Icon(Icons.Default.Add, contentDescription = null) },
-                    text = { Text("Урок") },
+                    icon = Icons.Default.Add,
+                    contentDescription = "Добавить урок",
                 )
             }
         },
@@ -360,7 +361,7 @@ fun ScheduleScreen(
                 EmptyState(
                     icon = "🗓",
                     title = "В этот день уроков нет",
-                    text = "Нажмите «Урок», чтобы добавить первый урок на ${dayFullName(state.selectedDay).lowercase()}.",
+                    text = "Нажмите «+», чтобы добавить первый урок на ${dayFullName(state.selectedDay).lowercase()}.",
                 )
             } else {
                 Column(

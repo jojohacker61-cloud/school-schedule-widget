@@ -23,7 +23,9 @@
     <string name="widget_config_save">Сохранить</string>
     <string name="widget_config_cancel">Отмена</string>
     <string name="widget_config_apply_all">Применить ко всем</string>
-    <string name="widget_config_saved">Виджет обновлён</string>
+    <string name="widget_config_apply_all_title">Применить ко всем виджетам?</string>
+    <string name="widget_config_apply_all_message">Текущие настройки будут применены ко всем виджетам на главном экране.</string>
+    <string name="widget_config_saved">Сохранено</string>
     <string name="widget_config_save_failed">Не удалось сохранить настройки виджета</string>
     <string name="widget_config_apply_all_done">Настройки применены ко всем виджетам</string>
 

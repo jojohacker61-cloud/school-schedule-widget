@@ -452,6 +452,7 @@ fun <T> SelectField(
         androidx.compose.material3.DropdownMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false },
+            shadowElevation = 0.dp,
         ) {
             options.forEach { option ->
                 androidx.compose.material3.DropdownMenuItem(

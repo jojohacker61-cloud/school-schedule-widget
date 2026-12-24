@@ -106,7 +106,7 @@ fun SettingsHomeScreen(
             item {
                 SettingsEntry(
                     icon = "📱",
-                    title = "HyperOS: автозапуск и будильники",
+                    title = "Автозапуск и будильники",
                     subtitle = if (settings.onboardingCompleted) {
                         "Проверено — расписание обновляется вовремя"
                     } else {
@@ -169,13 +169,17 @@ private fun SettingsEntry(
             }
             Spacer(Modifier.width(14.dp))
             Column(modifier = Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     Text(
                         text = title,
                         style = MaterialTheme.typography.titleMedium,
                         fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
+                        maxLines = 2,
                         overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.weight(1f, fill = false),
                     )
                     if (badge != null) {
                         Spacer(Modifier.width(8.dp))

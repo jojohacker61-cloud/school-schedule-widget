@@ -56,6 +56,7 @@ fun WidgetPreviewCard(
     modifier: Modifier = Modifier,
     height: Dp = 190.dp,
     timeFormat: TimeFormat = TimeFormat.MINUTES,
+    showContent: Boolean = true,
 ) {
     val radius = when (profile.background.shape) {
         WidgetShape.NONE -> 0.dp
@@ -81,28 +82,30 @@ fun WidgetPreviewCard(
             .background(Color(background))
             .padding(profile.background.paddingDp.dp),
     ) {
-        when (model.state) {
-            WidgetState.LESSON,
-            WidgetState.BREAK,
-            WidgetState.BEFORE_FIRST,
-            -> ActivePreviewContent(
-                model = model,
-                profile = profile,
-                content = content,
-                muted = muted,
-                accent = accent,
-                accentColor = accentColor,
-                height = height,
-                timeFormat = timeFormat,
-            )
+        if (showContent) {
+            when (model.state) {
+                WidgetState.LESSON,
+                WidgetState.BREAK,
+                WidgetState.BEFORE_FIRST,
+                -> ActivePreviewContent(
+                    model = model,
+                    profile = profile,
+                    content = content,
+                    muted = muted,
+                    accent = accent,
+                    accentColor = accentColor,
+                    height = height,
+                    timeFormat = timeFormat,
+                )
 
-            else -> IdlePreviewContent(
-                model = model,
-                content = content,
-                muted = muted,
-                accent = accent,
-                accentColor = accentColor,
-            )
+                else -> IdlePreviewContent(
+                    model = model,
+                    content = content,
+                    muted = muted,
+                    accent = accent,
+                    accentColor = accentColor,
+                )
+            }
         }
     }
 }

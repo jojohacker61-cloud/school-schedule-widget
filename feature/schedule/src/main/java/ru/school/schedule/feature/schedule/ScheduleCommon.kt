@@ -108,6 +108,7 @@ fun <T> SelectField(
         DropdownMenu(
             expanded = expanded,
             onDismissRequest = { expanded = false },
+            shadowElevation = 0.dp,
         ) {
             options.forEach { option ->
                 DropdownMenuItem(

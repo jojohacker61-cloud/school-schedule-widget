@@ -90,13 +90,13 @@ fun SchoolScheduleNavHost() {
         ) {
             composable(Routes.TODAY) {
                 TodayRoute(
-                    onOpenSchedule = { navController.navigate(Routes.SCHEDULE) },
+                    onOpenSchedule = { navigateToTab(navController, AppTab.SCHEDULE) },
                 )
             }
             composable(Routes.SCHEDULE) {
                 ScheduleRoute(
                     onBack = { navController.popBackStack() },
-                    onOpenSubjects = { navController.navigate(Routes.SUBJECTS) },
+                    onOpenSubjects = { navigateToTab(navController, AppTab.SUBJECTS) },
                     onOpenBells = { navController.navigate(Routes.BELLS) },
                 )
             }
@@ -191,11 +191,16 @@ private fun selectTab(
         }
         return
     }
+    navigateToTab(navController, tab)
+}
+
+private fun navigateToTab(navController: NavController, tab: AppTab) {
     navController.navigate(tab.route) {
         popUpTo(Routes.TODAY) {
-            saveState = true
+            inclusive = false
+            saveState = false
         }
         launchSingleTop = true
-        restoreState = true
+        restoreState = false
     }
 }

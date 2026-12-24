@@ -6,6 +6,7 @@ import android.content.Context
 import android.content.Intent
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -20,12 +21,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -41,6 +40,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import ru.school.schedule.designsystem.component.AppFloatingActionButton
 import ru.school.schedule.designsystem.component.Dimens
 import ru.school.schedule.designsystem.component.EmptyState
 import ru.school.schedule.designsystem.component.SectionHeader
@@ -74,7 +74,6 @@ fun WidgetsRoute(
         onBack = onBack,
         onRequestPin = { viewModel.requestPinWidget(context) },
         onRefresh = { viewModel.refreshWidgets(context) },
-        onApplyAll = { viewModel.applyWidgetThemeToAll(context) },
         onConfigure = { appWidgetId ->
             context.startActivity(
                 Intent(context, WidgetConfigActivity::class.java).apply {
@@ -95,7 +94,6 @@ fun WidgetsScreen(
     onBack: () -> Unit,
     onRequestPin: () -> Unit,
     onRefresh: () -> Unit,
-    onApplyAll: () -> Unit,
     onConfigure: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -116,27 +114,41 @@ fun WidgetsScreen(
                 },
             )
         },
+        floatingActionButton = {
+            AppFloatingActionButton(
+                onClick = onRequestPin,
+                icon = Icons.Default.Add,
+                contentDescription = "Добавить виджет",
+            )
+        },
     ) { padding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(padding),
             contentPadding = PaddingValues(
-                start = Dimens.screenPadding,
-                end = Dimens.screenPadding,
                 top = 8.dp,
-                bottom = 32.dp,
+                bottom = 88.dp,
             ),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             item {
-                SectionHeader(title = "На рабочем столе · $widgetCount")
+                SectionHeader(
+                    title = "На рабочем столе · $widgetCount",
+                    modifier = Modifier.padding(horizontal = Dimens.screenPadding),
+                )
             }
             if (widgets.isEmpty()) {
                 item {
-                    EmptyState(
-                        icon = "🧩",
-                        title = "Виджетов пока нет",
-                        text = "Добавьте виджет расписания на главный экран — он покажет текущий урок и отсчёт до звонка.",
-                    )
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = Dimens.screenPadding),
+                    ) {
+                        EmptyState(
+                            icon = "🧩",
+                            title = "Виджетов пока нет",
+                            text = "Добавьте виджет расписания на главный экран — он покажет текущий урок и отсчёт до звонка.",
+                        )
+                    }
                 }
             } else {
                 items(widgets, key = { it.appWidgetId }) { profile ->
@@ -146,32 +158,6 @@ fun WidgetsScreen(
                         onConfigure = { onConfigure(profile.appWidgetId) },
                     )
                 }
-                item {
-                    OutlinedButton(
-                        onClick = onApplyAll,
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Text("Применить тему виджетов ко всем")
-                    }
-                }
-            }
-            item {
-                Button(
-                    onClick = onRequestPin,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Icon(Icons.Default.Add, contentDescription = null)
-                    Spacer(Modifier.height(0.dp))
-                    Text("  Добавить виджет на экран")
-                }
-            }
-            item {
-                Text(
-                    text = "Каждый виджет хранит собственные палитру, фон, форму, " +
-                        "содержимое и набор отображаемых уроков.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
             }
         }
     }
@@ -193,7 +179,9 @@ private fun WidgetProfileCard(
 
     Column {
         Row(
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = Dimens.screenPadding),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(modifier = Modifier.weight(1f)) {

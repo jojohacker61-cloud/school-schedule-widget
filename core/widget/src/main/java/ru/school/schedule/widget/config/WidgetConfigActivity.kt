@@ -91,6 +91,11 @@ class WidgetConfigActivity : ComponentActivity() {
             }
             // The launcher only accepts the instance after RESULT_OK, so the
             // refresh has to be queued before that and run in an app-wide scope.
+            Toast.makeText(
+                applicationContext,
+                R.string.widget_config_saved,
+                Toast.LENGTH_SHORT,
+            ).show()
             WidgetRefresh.requestWidgetRefresh(applicationContext, appWidgetId)
             setResult(RESULT_OK)
             finish()

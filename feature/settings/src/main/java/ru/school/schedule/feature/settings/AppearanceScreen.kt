@@ -98,6 +98,15 @@ fun AppearanceScreen(
                 )
             }
 
+            if (target == ThemeTarget.WIDGET) {
+                Button(
+                    onClick = onApplyWidgetThemeToAll,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text("Применить ко всем виджетам")
+                }
+            }
+
             Text(
                 text = if (target == ThemeTarget.APP) {
                     "Тема интерфейса приложения. Виджеты настраиваются отдельно."
@@ -109,15 +118,6 @@ fun AppearanceScreen(
             )
 
             ThemeEditor(spec = spec, onChange = updateSpec)
-
-            if (target == ThemeTarget.WIDGET) {
-                Button(
-                    onClick = onApplyWidgetThemeToAll,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Text("Применить ко всем виджетам")
-                }
-            }
 
             Spacer(Modifier.height(24.dp))
         }
